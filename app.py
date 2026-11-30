@@ -1549,7 +1549,7 @@ def _openrouter_error_details(payload=None, status=None, raw_body=None):
     if kind:detail['upstream_type']=kind
     known_providers={'Venice','Google','Google AI Studio','Azure','OpenAI','Anthropic','DeepInfra','Together','Fireworks','Mistral','Groq','OpenRouter','Amazon Bedrock'}
     if isinstance(metadata.get('provider_name'), str) and metadata['provider_name'] in known_providers:detail['upstream_provider']=metadata['provider_name']
-    detail['requested_model']=_safe_model_name(os.environ.get('OPENROUTER_MODEL','').strip())
+    detail['requested_model']='google/gemma-4-31b-it:free'
     return detail
 
 
@@ -1632,16 +1632,8 @@ def _groq_model():
 
 
 def _openrouter_models():
-    primary = _openrouter_free_model()
-    if not primary:
-        return []
-    extra = os.environ.get("OPENROUTER_FALLBACK_MODELS", "inclusionai/ling-3.2-flash:free")
-    models=[]
-    for value in [primary]+extra.split(","):
-        model = _openrouter_free_model(value)
-        if model and model not in models:
-            models.append(model)
-    return models[:2]
+    # Use only this explicitly free model; ignore stale paid or Dolphin settings.
+    return ["google/gemma-4-31b-it:free"]
 
 
 def _groq_answer(message, instrucciones, history=None, timeout=None):
