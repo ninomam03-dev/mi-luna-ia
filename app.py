@@ -25,7 +25,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="conversacion-22-interlocutores-v4-20261130">
+<title>Luna AI</title><meta name="luna-build" content="conversacion-22-interlocutores-v5-20261130">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1321,7 +1321,7 @@ $('#file').onchange=e=>addPoses(e.target.files);
 $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
 $('#stage').ondragover=e=>e.preventDefault();$('#stage').ondrop=e=>{e.preventDefault();addPoses(e.dataTransfer.files)};
 </script>
-<script src="/static/conversation/dracona-motion.js?v=24-animacion-v5-20261130"></script>
+<script src="/static/conversation/dracona-motion.js?v=25-animacion-v6-20261130"></script>
 </body></html>
 
 """
@@ -2287,7 +2287,7 @@ def _dialogue_response(raw, character):
 
 @app.get("/api/version")
 def version():
-    return jsonify(build="conversacion-22-interlocutores-v4-20261130")
+    return jsonify(build="conversacion-22-interlocutores-v5-20261130")
 
 def _scene_text(value):
     return str(value or "").casefold().translate(str.maketrans("áéíóúüñ", "aeiouun"))
@@ -2632,7 +2632,7 @@ def _chat_failure(failures, request_id):
     summary = _failure_summary(failures)
     if summary:
         text += " Detalle: " + summary + "."
-    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="conversacion-22-interlocutores-v4-20261130", retryable=any(f['retryable'] for f in failures)), 503
+    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="conversacion-22-interlocutores-v5-20261130", retryable=any(f['retryable'] for f in failures)), 503
 
 
 @app.post("/api/chat")
@@ -2680,7 +2680,7 @@ def chat():
         silent.update(brain='Escena local', model=None, requested_brain='OpenRouter' if preference == 'openrouter' else 'Gemini',
                       preferred_brain='OpenRouter' if preference == 'openrouter' else 'Gemini', routing_attempts=[],
                       chat_mode=chat_mode or ('role' if preference == 'openrouter' else 'normal'),
-                      request_id=uuid.uuid4().hex[:12], build='conversacion-22-interlocutores-v4-20261130')
+                      request_id=uuid.uuid4().hex[:12], build='conversacion-22-interlocutores-v5-20261130')
         return jsonify(silent)
     history = _clean_history(npc_scene['turns'], limit=12) if npc_scene else _knowledge_context(data, character, message)
     candidate_memory = data.get("memory")
@@ -2812,7 +2812,7 @@ def chat():
             response["routing_attempts"] = failures
             response["preferred_brain"] = enabled[0][0]
             response["request_id"] = request_id
-            response["build"] = "conversacion-22-interlocutores-v4-20261130"
+            response["build"] = "conversacion-22-interlocutores-v5-20261130"
             return jsonify(response)
         except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, RuntimeError) as error:
             detail = _failure_detail(name, error)
