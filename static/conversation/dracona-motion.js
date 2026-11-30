@@ -7,6 +7,7 @@
  const input=document.querySelector('#q'),avatar=document.querySelector('#av');
  let replyUntil=0,quietUntil=0,suspendedUntil=0,replyOutfit='',expression='proud';
  let lastURL='',lastOutfit='',generation=0,hadVoice=false;
+ let stillReplyKey='',stillReplyTimer=0,stillReplyIndex=0,stillReplyEpoch=0;
  const failed=new Set();
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  function current(){return cur==='dracona'?CH.dracona.p[CH.dracona.sel]?.split('/').at(-1):null;}
@@ -19,9 +20,64 @@
   if(['sad','sleepy'].includes(emotion))return 'quiet';
   return 'proud';
  }
+ function stopStillReply(){
+  clearTimeout(stillReplyTimer);stillReplyTimer=0;stillReplyKey='';stillReplyEpoch++;
+ }
+ function showStillFrame(item,kind){
+  const url=item[kind]||item.idle;
+  if(!url||failed.has(url))return;
+  if(url===lastURL)return;
+  lastURL=url;const token=++generation;
+  setImg(url,undefined,()=>{
+   if(token!==generation)return;
+   failed.add(url);lastURL='';avatar.dataset.motion='off';
+  });
+ }
+ function animateStillReply(outfit,item){
+  const key=outfit+':'+expression;
+  if(stillReplyKey===key)return;
+  stopStillReply();stillReplyKey=key;stillReplyIndex=0;
+  const epoch=stillReplyEpoch;
+  const shy=expression==='shy';
+  // Los PNG son poses únicas: esta secuencia las convierte en una animación por poses,
+  // con pausas intencionales y cambios de boca entre el gesto y la pose de escucha.
+  const frames=shy
+   ? [{kind:'shy',ms:1050},{kind:'listen',ms:520},{kind:'shy',ms:1050},{kind:'quiet',ms:800}]
+   : expression==='quiet'
+    ? [{kind:'quiet',ms:1600}]
+    : [{kind:'angry',ms:950},{kind:'proud',ms:1050},{kind:'listen',ms:420},{kind:'proud',ms:1050},{kind:'angry',ms:950},{kind:'proud',ms:1050}];
+  const step=()=>{
+   if(epoch!==stillReplyEpoch||stillReplyKey!==key)return;
+   if(current()!==outfit||mode!=='avatar'||document.hidden){stopStillReply();return;}
+   const remaining=replyUntil-Date.now();
+   if(remaining>0&&remaining<900){showStillFrame(item,'quiet');stillReplyTimer=setTimeout(()=>renderMotion(),remaining);return;}
+   const frame=frames[stillReplyIndex%frames.length];
+   showStillFrame(item,frame.kind);
+   stillReplyIndex++;
+   stillReplyTimer=setTimeout(step,frame.ms);
+  };
+  step();
+ }
+ function animateStillListen(outfit,item){
+  const key=outfit+':listen';
+  if(stillReplyKey===key)return;
+  stopStillReply();stillReplyKey=key;stillReplyIndex=0;
+  const epoch=stillReplyEpoch;
+  const step=()=>{
+   if(epoch!==stillReplyEpoch||stillReplyKey!==key)return;
+   if(current()!==outfit||mode!=='avatar'||document.hidden){stopStillReply();return;}
+   const blink=stillReplyIndex%2===1;
+   showStillFrame(item,blink?'quiet':'listen');
+   stillReplyIndex++;
+   stillReplyTimer=setTimeout(step,blink?145:2850);
+  };
+  step();
+ }
  function renderMotion(force=false){
   const outfit=current(),item=entry(),now=Date.now();
-  if(outfit!==lastOutfit){generation++;lastOutfit=outfit;replyUntil=quietUntil=suspendedUntil=0;lastURL='';hadVoice=false;}
+  if(outfit!==lastOutfit){generation++;lastOutfit=outfit;replyUntil=quietUntil=suspendedUntil=0;lastURL='';hadVoice=false;
+   if(item)Object.values(item).filter(url=>typeof url==='string'&&url.endsWith('.png')).forEach(url=>{const preloaded=new Image();preloaded.src=url;});
+  }
   if(!item||mode!=='avatar'||document.hidden){avatar.dataset.motion='off';return false;}
   if(now<suspendedUntil)return true;
   let phase='idle',kind='idle';
@@ -29,6 +85,17 @@
   else if(now<quietUntil){phase='reaction';kind='quiet';}
   else if(replyOutfit===outfit&&(now<replyUntil||state==='speaking')){phase='reply';kind=expression;}
   const url=item[kind]||item.idle;
+  if(phase==='listen'&&url.endsWith('.png')){
+   avatar.dataset.motion=phase;
+   animateStillListen(outfit,item);
+   return true;
+  }
+  if(phase==='reply'&&url.endsWith('.png')){
+   avatar.dataset.motion=phase;
+   animateStillReply(outfit,item);
+   return true;
+  }
+  stopStillReply();
   if(!url||failed.has(url)){avatar.dataset.motion='off';return false;}
   avatar.dataset.motion=phase;
   if(force||url!==lastURL){
