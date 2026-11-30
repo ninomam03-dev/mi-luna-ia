@@ -68,7 +68,13 @@
   cancel:()=>{replyUntil=quietUntil=0;replyOutfit='';lastURL='';renderMotion();},
   coverage:()=>({completed:Object.keys(catalog),total:CH.dracona.p.length})
  };
- input.addEventListener('input',()=>renderMotion());
+ input.addEventListener('input',()=>{
+  if(mode==='avatar'){
+   if(input.value.trim()&&state==='idle')setState('listening');
+   else if(!input.value.trim()&&state==='listening')setState('idle');
+  }
+  renderMotion();
+ });
  document.addEventListener('visibilitychange',()=>renderMotion(true));
  reduced.addEventListener('change',()=>renderMotion(true));
  setInterval(()=>renderMotion(),200);
