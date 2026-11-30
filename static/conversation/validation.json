@@ -612,6 +612,186 @@
       "frames": 6,
       "duration": 5330,
       "outfit": "dracona-desayuno-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-invierno-v19-idle.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-invierno-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-invierno-v19-listen.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-invierno-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-invierno-v19-proud.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-invierno-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-invierno-v19-angry.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-invierno-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-invierno-v19-shy.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-invierno-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-invierno-v19-quiet.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-invierno-joyas-v19.png"
+    },
+    {
+      "file": "vestido-plateado-v19-idle.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-plateado-joyas-v19.png"
+    },
+    {
+      "file": "vestido-plateado-v19-listen.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-plateado-joyas-v19.png"
+    },
+    {
+      "file": "vestido-plateado-v19-proud.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-plateado-joyas-v19.png"
+    },
+    {
+      "file": "vestido-plateado-v19-angry.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-plateado-joyas-v19.png"
+    },
+    {
+      "file": "vestido-plateado-v19-shy.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-plateado-joyas-v19.png"
+    },
+    {
+      "file": "vestido-plateado-v19-quiet.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-plateado-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-trabajo-v19-idle.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-trabajo-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-trabajo-v19-listen.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-trabajo-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-trabajo-v19-proud.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-trabajo-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-trabajo-v19-angry.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-trabajo-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-trabajo-v19-shy.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-trabajo-joyas-v19.png"
+    },
+    {
+      "file": "vestuario-trabajo-v19-quiet.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestuario-trabajo-joyas-v19.png"
+    },
+    {
+      "file": "vestido-verano-v19-idle.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-verano-joyas-v19.png"
+    },
+    {
+      "file": "vestido-verano-v19-listen.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-verano-joyas-v19.png"
+    },
+    {
+      "file": "vestido-verano-v19-proud.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-verano-joyas-v19.png"
+    },
+    {
+      "file": "vestido-verano-v19-angry.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-verano-joyas-v19.png"
+    },
+    {
+      "file": "vestido-verano-v19-shy.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-verano-joyas-v19.png"
+    },
+    {
+      "file": "vestido-verano-v19-quiet.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-vestido-verano-joyas-v19.png"
+    },
+    {
+      "file": "yukata-festival-v18-idle.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-yukata-festival-v18.png"
+    },
+    {
+      "file": "yukata-festival-v18-listen.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-yukata-festival-v18.png"
+    },
+    {
+      "file": "yukata-festival-v18-proud.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-yukata-festival-v18.png"
+    },
+    {
+      "file": "yukata-festival-v18-angry.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-yukata-festival-v18.png"
+    },
+    {
+      "file": "yukata-festival-v18-shy.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-yukata-festival-v18.png"
+    },
+    {
+      "file": "yukata-festival-v18-quiet.png",
+      "frames": 1,
+      "duration": 1,
+      "outfit": "dracona-yukata-festival-v18.png"
     }
   ]
 }
