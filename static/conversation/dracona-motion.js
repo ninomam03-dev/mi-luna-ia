@@ -25,11 +25,9 @@
   if(!item||mode!=='avatar'||document.hidden){avatar.dataset.motion='off';return false;}
   if(now<suspendedUntil)return true;
   let phase='idle',kind='idle';
-  if(!reduced.matches){
-   if((state==='thinking'&&now>=replyUntil&&now>=quietUntil)||state==='listening'||input.value.trim())phase=kind='listen';
-   else if(now<quietUntil){phase='reaction';kind='quiet';}
-   else if(replyOutfit===outfit&&(now<replyUntil||state==='speaking')){phase='reply';kind=expression;}
-  }
+  if((state==='thinking'&&now>=replyUntil&&now>=quietUntil)||state==='listening'||input.value.trim())phase=kind='listen';
+  else if(now<quietUntil){phase='reaction';kind='quiet';}
+  else if(replyOutfit===outfit&&(now<replyUntil||state==='speaking')){phase='reply';kind=expression;}
   const url=item[kind]||item.idle;
   if(!url||failed.has(url)){avatar.dataset.motion='off';return false;}
   avatar.dataset.motion=phase;
@@ -76,7 +74,6 @@
   renderMotion();
  });
  document.addEventListener('visibilitychange',()=>renderMotion(true));
- reduced.addEventListener('change',()=>renderMotion(true));
  setInterval(()=>renderMotion(),200);
  renderMotion(true);
 })();
