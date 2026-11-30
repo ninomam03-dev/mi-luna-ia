@@ -49,7 +49,7 @@
   suspendedUntil=0;clearTimeout(gestureTimer);
   expression=expressionFor(result);replyOutfit=current();hadVoice=false;
   const text=spokenText(result.reply||'');
-  replyUntil=text&&!result.reaction_only?Date.now()+Math.max(4000,Math.min(24000,text.length/20*1000)):0;
+  replyUntil=text&&!result.reaction_only?Date.now()+Math.max(6500,Math.min(30000,text.length/14*1000)):0;
   quietUntil=replyUntil?0:Date.now()+6000;
   // askStored is still in 'thinking'; render after its synchronous completion.
   setTimeout(()=>renderMotion(),0);return true;
@@ -57,7 +57,8 @@
  function onState(value){
   if(value==='thinking'){replyUntil=quietUntil=0;hadVoice=false;suspendedUntil=0;}
   if(value==='speaking')hadVoice=true;
-  if(value==='idle'&&hadVoice){replyUntil=0;hadVoice=false;}
+  // Conserva la pose de respuesta durante el tiempo estimado del texto, aunque el audio termine antes.
+  if(value==='idle'&&hadVoice){hadVoice=false;}
   renderMotion();
  }
  window.lunaMotion={
