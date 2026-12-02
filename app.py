@@ -34,7 +34,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v27.2-20261202">
+<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v27.3-20261202">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -916,12 +916,13 @@ $('#q').addEventListener('input',()=>cancelFollowup(cur));
 // Hiding the app does not discard an already generated continuation.
 
 
-const sceneControlKey='luna.scenecontrol.v1';
+const sceneControlKey='luna.scenecontrol.v1',sceneIntentKey='luna.sceneintent.v1';let sceneControlsCharacter='';
 function readSceneControls(){try{const v=JSON.parse(localStorage.getItem(sceneControlKey)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
-function sceneSettings(character=cur){const r=readSceneControls()[character]||{};return {mode:['chat','solo','sleep'].includes(r.mode)?r.mode:'chat',lead:r.lead===true,welcome:r.welcome!==false,wakeTime:/^\d{2}:\d{2}$/.test(r.wakeTime||'')?r.wakeTime:'07:00',sleptAt:Number(r.sleptAt)||0,wakeAt:Number(r.wakeAt)||0,sharedSleep:r.sharedSleep===true,lastGreeting:Number(r.lastGreeting)||0,lastActive:Number(r.lastActive)||0,lastAttempt:Number(r.lastAttempt)||0};}
-function saveSceneSettings(character,patch){const all=readSceneControls();all[character]={...sceneSettings(character),...patch};localStorage.setItem(sceneControlKey,JSON.stringify(all));if(character===cur)syncSceneControls();}
-addEventListener('storage',e=>{if(e.key===sceneControlKey)syncSceneControls();});addEventListener('focus',syncSceneControls);
-function syncSceneControls(){syncChatMode();syncTimeline();const r=sceneSettings();$('#scene-indicator').textContent=r.mode==='solo'?'Narrando a solas · NPCs responden al interactuar':r.mode==='sleep'?'Descansando · escena en pausa':(r.lead?'Ella lleva la iniciativa':'Conversación compartida');$('#scene-lead-stop').hidden=!r.lead;$('#scene-start').setAttribute('aria-pressed',String(r.lead));$('#scene-mode').value=r.mode;$('#scene-welcome').checked=r.welcome;$('#scene-wake').value=r.wakeTime;$('#scene-note').textContent=r.mode==='solo'?'Narración a solas: tus descripciones siguen sin respuesta. Si hablas o interactúas con alguien presente, ese personaje podrá contestar. Draconia no participa mientras está ausente. Usa /juntos o Ella empieza para retomar.':r.mode==='sleep'?'Descansando: la escena de despertar podrá aparecer al volver a abrir después de la hora elegida.':'Conversación compartida. /solo · /juntos · /iniciativa · /dormir';}
+function readSceneIntents(){try{const v=JSON.parse(sessionStorage.getItem(sceneIntentKey)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
+function sceneSettings(character=cur){const r=readSceneControls()[character]||{};let mode=['chat','solo','sleep'].includes(r.mode)?r.mode:'chat';if(mode==='solo'&&readSceneIntents()[character]!=='solo')mode='chat';return {mode,lead:r.lead===true,welcome:r.welcome!==false,wakeTime:/^\d{2}:\d{2}$/.test(r.wakeTime||'')?r.wakeTime:'07:00',sleptAt:Number(r.sleptAt)||0,wakeAt:Number(r.wakeAt)||0,sharedSleep:r.sharedSleep===true,lastGreeting:Number(r.lastGreeting)||0,lastActive:Number(r.lastActive)||0,lastAttempt:Number(r.lastAttempt)||0};}
+function saveSceneSettings(character,patch){const all=readSceneControls(),base=sceneSettings(character);if(character===cur&&sceneControlsCharacter===cur&&['chat','solo','sleep'].includes($('#scene-mode').value))base.mode=$('#scene-mode').value;if(Object.prototype.hasOwnProperty.call(patch,'mode')){const intents=readSceneIntents();if(patch.mode==='solo')intents[character]='solo';else delete intents[character];try{sessionStorage.setItem(sceneIntentKey,JSON.stringify(intents));}catch{}if(character===cur)$('#scene-mode').value=patch.mode;}all[character]={...base,...patch};localStorage.setItem(sceneControlKey,JSON.stringify(all));if(character===cur)syncSceneControls();}
+addEventListener('storage',e=>{if(e.key===sceneControlKey)syncSceneControls();});addEventListener('focus',()=>syncSceneControls());
+function syncSceneControls(){syncChatMode();syncTimeline();const r=sceneSettings();if(sceneControlsCharacter===cur&&['chat','solo','sleep'].includes($('#scene-mode').value))r.mode=$('#scene-mode').value;sceneControlsCharacter=cur;$('#scene-indicator').textContent=r.mode==='solo'?'Narrando a solas · NPCs responden al interactuar':r.mode==='sleep'?'Descansando · escena en pausa':(r.lead?'Ella lleva la iniciativa':'Conversación compartida');$('#scene-lead-stop').hidden=!r.lead;$('#scene-start').setAttribute('aria-pressed',String(r.lead));$('#scene-mode').value=r.mode;$('#scene-welcome').checked=r.welcome;$('#scene-wake').value=r.wakeTime;$('#scene-note').textContent=r.mode==='solo'?'Narración a solas: tus descripciones siguen sin respuesta. Si hablas o interactúas con alguien presente, ese personaje podrá contestar. Draconia no participa mientras está ausente. Usa /juntos o Ella empieza para retomar.':r.mode==='sleep'?'Descansando: la escena de despertar podrá aparecer al volver a abrir después de la hora elegida.':'Conversación compartida. /solo · /juntos · /iniciativa · /dormir';}
 function nextSceneMorning(now,time){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santo_Domingo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now)).map(p=>[p.type,p.value]));const [hh,mm]=time.split(':').map(Number);let wake=Date.UTC(+parts.year,+parts.month-1,+parts.day,hh+4,mm);if(wake<=now)wake+=86400000;return Math.max(wake,now+4*3600000);}
 function markSceneSleep(character,text='',now=Date.now()){const r=sceneSettings(character);saveSceneSettings(character,{mode:'sleep',sleptAt:now,wakeAt:nextSceneMorning(now,r.wakeTime),sharedSleep:r.mode!=='solo'&&/\b(nos (?:quedamos|vamos|acostamos|dormimos)|ambos|los dos|dormimos juntos|misma cama|a tu lado|a mi lado|volvemos a quedarnos)\b/i.test(text),lastActive:now});cancelFollowup(character);}
 function sceneCommand(q){
@@ -1406,7 +1407,7 @@ $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('
  new MutationObserver(()=>{if(cur!=='dracona'&&musicStream)stopMusicListen('La escucha se detuvo al cambiar de personaje.')}).observe(app,{attributes:true,attributeFilter:['data-char']});
  addEventListener('beforeunload',()=>{if(musicStream)musicStream.getTracks().forEach(track=>track.stop())});
 </script>
-<script src="/static/conversation/dracona-motion.js?v=27.2-mouth-music-20261202"></script>
+<script src="/static/conversation/dracona-motion.js?v=27.3-mouth-music-20261202"></script>
 </body></html>
 
 """
@@ -2438,7 +2439,7 @@ def _dialogue_response(raw, character):
 @app.get("/api/version")
 def version():
     canon = _tifon_canon_status() if _tifon_canon_status else {"available": False}
-    return jsonify(build="tifon-memory-v27.2-20261202", tifon_canon=canon)
+    return jsonify(build="tifon-memory-v27.3-20261202", tifon_canon=canon)
 
 def _scene_text(value):
     return str(value or "").casefold().translate(str.maketrans("áéíóúüñ", "aeiouun"))
@@ -2793,7 +2794,7 @@ def _chat_failure(failures, request_id):
     summary = _failure_summary(failures)
     if summary:
         text += " Detalle: " + summary + "."
-    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v27.2-20261202", retryable=any(f['retryable'] for f in failures)), 503
+    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v27.3-20261202", retryable=any(f['retryable'] for f in failures)), 503
 
 
 @app.post("/api/chat")
@@ -2841,7 +2842,7 @@ def chat():
         silent.update(brain='Escena local', model=None, requested_brain='OpenRouter' if preference == 'openrouter' else 'Gemini',
                       preferred_brain='OpenRouter' if preference == 'openrouter' else 'Gemini', routing_attempts=[],
                       chat_mode=chat_mode or ('role' if preference == 'openrouter' else 'normal'),
-                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v27.2-20261202')
+                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v27.3-20261202')
         return jsonify(silent)
     history = _clean_history(npc_scene['turns'], limit=12) if npc_scene else _knowledge_context(data, character, message)
     candidate_memory = data.get("memory")
@@ -2991,7 +2992,7 @@ def chat():
             response["routing_attempts"] = failures
             response["preferred_brain"] = enabled[0][0]
             response["request_id"] = request_id
-            response["build"] = "tifon-memory-v27.2-20261202"
+            response["build"] = "tifon-memory-v27.3-20261202"
             return jsonify(response)
         except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, RuntimeError) as error:
             detail = _failure_detail(name, error)
