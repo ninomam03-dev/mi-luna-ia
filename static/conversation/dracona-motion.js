@@ -128,8 +128,16 @@
   if(value==='idle'&&hadVoice){hadVoice=false;}
   renderMotion();
  }
+ function mouthLevel(value){
+  const svg=document.querySelector('#talk-mouth');if(!svg)return;
+  const enabled=current()==='dracona-yukata-festival-v18.png'&&mode==='avatar'&&state==='speaking';
+  const level=enabled?Math.max(0,Math.min(3,Math.round(Number(value)||0))):0;
+  svg.dataset.level=String(level);svg.style.opacity=enabled?'1':'0';
+ }
  window.lunaMotion={
   showOutfit:()=>renderMotion(true),accept,state:onState,
+  supportsMouth:()=>current()==='dracona-yukata-festival-v18.png'&&mode==='avatar',
+  mouthLevel,
   supports:()=>!!entry(),
   suspend:(duration)=>{suspendedUntil=Date.now()+duration;lastURL='';},
   cancel:()=>{replyUntil=quietUntil=0;replyOutfit='';lastURL='';renderMotion();},
