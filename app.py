@@ -3,9 +3,11 @@
 # Cerebros disponibles: Claude, GPT, Gemini, OpenRouter (con respaldo automático).
 
 import asyncio
+import base64
 import json
 import os
 import re
+import threading
 import time
 import uuid
 from datetime import datetime
@@ -32,7 +34,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v27-20261201">
+<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v27.2-20261202">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -157,6 +159,10 @@ form button[type=submit]{background:linear-gradient(135deg,var(--acc1),var(--acc
 #portrait:before,#portrait:after{content:"";position:absolute;inset:0;pointer-events:none;-webkit-mask:var(--img) center/100% 100% no-repeat;mask:var(--img) center/100% 100% no-repeat}
 #portrait:before{background:linear-gradient(180deg,var(--t1),var(--t2));mix-blend-mode:color;opacity:calc(.65*var(--h))}
 #portrait:after{background:repeating-linear-gradient(0deg,rgba(150,100,255,.35) 0 1px,transparent 1px 3px);opacity:calc(.85*var(--h));animation:sc 6s linear infinite}
+#talk-mouth{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;opacity:0;transition:opacity .08s ease}
+#talk-mouth [data-mouth]{opacity:0;transition:opacity .06s ease}
+#talk-mouth[data-level="0"] #mouth-closed{opacity:1}
+#talk-mouth[data-level="1"] #mouth-small,#talk-mouth[data-level="2"] #mouth-mid,#talk-mouth[data-level="3"] #mouth-open{opacity:1}
 #av #portrait .fog{inset:0}
 #av[data-preview=true] #portrait:before,#av[data-preview=true] #portrait:after{visibility:hidden}
 #wardrobe button:disabled,#wardrobe select:disabled{opacity:.55;cursor:default}
@@ -216,6 +222,7 @@ footer{padding:0 32px 20px;position:relative;background:linear-gradient(transpar
 #scene-tools{position:relative}#scene-tools>summary{display:flex;gap:10px;align-items:center;list-style:none;color:#c6bbd5;font-size:11px;cursor:pointer;padding:7px 12px;border:1px solid var(--edge);border-radius:12px;background:rgba(27,21,39,.65)}#scene-tools>summary::-webkit-details-marker{display:none}#scene-tools>summary:after{content:'⌃';color:var(--mu)}#scene-tools[open]>summary{border-color:rgba(var(--accrgb),.45);background:#251c36}
 #scene-controls{position:absolute;right:0;bottom:calc(100% + 14px);width:350px;max-width:calc(100vw - 40px);padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;text-align:left;background:rgba(22,16,34,.98);border:1px solid var(--edge);border-radius:22px;box-shadow:0 20px 70px #0009;backdrop-filter:blur(24px);font-size:11px;z-index:9}
 #scene-controls .panel-heading{grid-column:1/-1}#scene-controls label{gap:9px;color:#c6bbd5}#scene-controls .scene-mode-label{grid-column:1/-1;display:grid;gap:8px}#scene-controls button,#scene-controls select,#scene-controls input[type=time]{padding:11px 12px;background:#261c36;border:1px solid var(--edge);border-radius:12px;font:inherit;color:var(--tx);min-height:40px}#scene-controls select{width:100%}#scene-controls button:hover{background:#372749;border-color:rgba(var(--accrgb),.5)}#scene-controls #scene-start{background:rgba(var(--accrgb),.2);border-color:rgba(var(--accrgb),.3)}#scene-controls .scene-wake-label{display:grid;gap:7px}#scene-controls input[type=time]{width:100%;min-width:0}#scene-note{grid-column:1/-1;text-align:left;font-size:10px;line-height:1.7;color:var(--mu);border-top:1px solid var(--edge);padding-top:12px}
+ #music-tools button{padding:7px 11px;background:rgba(var(--accrgb),.12);border:1px solid var(--edge);border-radius:12px;color:var(--tx);font:inherit;font-size:10px;cursor:pointer}#music-tools button[hidden]{display:none}#music-tools button:disabled{opacity:.6;cursor:wait}#music-tools #music-stop{border-color:rgba(255,120,140,.38);background:rgba(120,30,48,.2)}
 #f{max-width:900px;margin:0 auto;gap:10px;padding:8px 9px;border:1px solid rgba(197,173,222,.24)!important;border-radius:22px;background:rgba(23,17,34,.94);box-shadow:0 12px 48px #0005;backdrop-filter:blur(24px)}#f:focus-within{border-color:rgba(var(--accrgb),.6)!important;box-shadow:0 0 0 3px rgba(var(--accrgb),.06),0 12px 48px #0005}#f input{font-size:13px;padding:11px 6px}#f input::placeholder{color:#877b99}#f input:focus{outline:none}#f button{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;flex:none;background:#251b35;border:1px solid var(--edge)}#f button[type=submit]{background:linear-gradient(135deg,rgba(var(--accrgb),.6),rgba(var(--accrgb),.26));border-color:rgba(var(--accrgb),.45)}#f button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}button:disabled{cursor:default;opacity:.5}
 @media(min-width:1800px){#log{max-height:43%;width:410px}.m{font-size:13px}}
@@ -300,7 +307,7 @@ button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}
  <div class="pn r a"><span>Actividad</span><canvas class="pc" data-k="bars"></canvas></div>
  <div class="pn r b"><span>Sistema</span><canvas class="pc" data-k="ring"></canvas></div>
  <div id="empty">Suelta aquí las imágenes de <b id="et">Draconia</b>, o usa el botón +.<br>Mejor en PNG o WebP con fondo transparente, de 1024 px o más.</div>
- <div id="av"><div id="portrait"><img id="avimg" alt="Personaje"><div class="fog"></div></div></div>
+  <div id="av"><div id="portrait"><img id="avimg" alt="Personaje"><div class="fog"></div><svg id="talk-mouth" viewBox="0 0 1024 1536" preserveAspectRatio="none" aria-hidden="true"><path d="M477 341 Q504 330 539 338 Q535 359 505 363 Q484 359 477 341Z" fill="#f5c8bd" opacity=".97"/><path id="mouth-closed" data-mouth d="M489 347 Q508 352 529 343" fill="none" stroke="#9b555b" stroke-width="4" stroke-linecap="round"/><path id="mouth-small" data-mouth d="M489 347 Q508 352 529 343 Q518 357 500 356Z" fill="#8c3f45" stroke="#a75e62" stroke-width="2"/><path id="mouth-mid" data-mouth d="M487 346 Q507 352 531 342 Q532 355 516 360 Q498 360 487 346Z" fill="#632a34" stroke="#a75e62" stroke-width="3"/><path id="mouth-open" data-mouth d="M490 346 Q509 351 529 343 Q534 355 521 365 Q504 368 492 357Z" fill="#50222c" stroke="#a75e62" stroke-width="3"/><path data-mouth d="M499 350 Q511 353 522 348 Q515 355 503 354Z" fill="#f5d2ca" opacity=".72"/></svg></div></div>
  <div id="chars" role="group" aria-label="Personalidad"><button data-c="dracona" aria-pressed="true">Draconia</button><button data-c="rem" aria-pressed="false">Aurora</button><button data-c="luna" aria-pressed="false">Luna</button></div>
  <label id="holo">Holograma <input type="range" id="hr" min="0" max="100" value="55" aria-label="Intensidad del holograma"></label>
  <div id="poses"><label id="load" tabindex="0" title="Cargar imágenes">+<input type="file" id="file" accept="image/*" multiple hidden></label></div>
@@ -325,7 +332,8 @@ button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}
 <div id="rhythm-tools" style="max-width:900px;margin:5px auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" id="rhythm-hold" aria-pressed="false">Seguir escribiendo</button><button type="button" id="rhythm-release" hidden>Dejarla responder</button><span id="rhythm-note" role="status" style="font-size:11px;color:var(--mu)"></span></div>
  <div class="composer-top"><span class="composer-hint" id="scene-indicator" role="status">Conversación compartida</span><details id="scene-tools"><summary aria-label="Opciones de escena">✧ &nbsp; Opciones de escena</summary>
  <div id="scene-controls"><div class="panel-heading"><b>A tu ritmo</b><small>Elige cómo continúa la escena</small></div><label class="scene-mode-label">Tipo de conversación<select id="chat-kind" aria-label="Tipo de conversación"><option value="normal">Chat normal</option><option value="role">Rol</option></select></label><label class="scene-mode-label">Modo de escena<select id="scene-mode" aria-label="Modo de escena"><option value="chat">Conversar</option><option value="solo">Narrar a solas</option><option value="sleep">Descansando</option></select></label><button type="button" id="scene-start">Ella empieza</button><button type="button" id="scene-lead-stop" hidden>Volver a iniciativa compartida</button><button type="button" id="scene-sleep">Descansar</button><label><input type="checkbox" id="scene-welcome"> Saludo al abrir</label><label class="scene-wake-label">Despertar<input type="time" id="scene-wake" value="07:00" aria-label="Hora de despertar"></label><label class="scene-mode-label">Avanzar tiempo de la historia (minutos)<input id="story-minutes" type="number" min="1" max="1440" value="60" aria-label="Minutos narrativos"></label><button id="story-advance" type="button" style="grid-column:1/-1">Avanzar reloj narrativo</button><button type="button" id="knowledge-review" style="grid-column:1/-1">Revisar conocimiento y archivo</button><span id="scene-note" role="status"></span></div></details></div>
- <p id="narrative-note" role="status" style="max-width:900px;margin:5px auto;font-size:10px;color:var(--mu)"></p><button id="return-retry" type="button" hidden>Reintentar regreso</button>
+  <div id="music-tools" style="max-width:900px;margin:5px auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button type="button" id="music-start">♫ Escuchar música</button><button type="button" id="music-stop" hidden>Detener escucha</button><span id="music-note" role="status" style="font-size:10px;color:var(--mu)">Modo opcional: comparte el audio desde el navegador. Muestras breves se envían a Gemini para que Draconia comente.</span></div>
+  <p id="narrative-note" role="status" style="max-width:900px;margin:5px auto;font-size:10px;color:var(--mu)"></p><button id="return-retry" type="button" hidden>Reintentar regreso</button>
  <p id="audio-note" role="status" hidden style="max-width:900px;margin:5px auto;font-size:10px;color:var(--mu)"></p>
  <form id="f"><button type="button" id="mic" aria-pressed="false" aria-label="Micrófono"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></svg></button><input id="q" maxlength="4000" placeholder="Escríbele a Luna…" autocomplete="off"><button type="submit" aria-label="Enviar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 14-8-4 16-3-6-7-2Zm7 2 7-10"/></svg></button></form>
 </footer>
@@ -601,7 +609,7 @@ function rotateHistory(turns){const kept=turns.slice();while(kept.length>history
 const conversations={dracona:[],rem:[],luna:[]};
 const memories={dracona:{facts:[],scene:'',through:0},rem:{facts:[],scene:'',through:0},luna:{facts:[],scene:'',through:0}};
 const busy=new Set();
-let audioEpoch=0,activeAudio=null,activeAudioUrl=null;
+let audioEpoch=0,activeAudio=null,activeAudioUrl=null,mouthFrame=0,mouthContext=null;
 function boundText(value,length){return Array.from(value).slice(0,length).join('');}
 function cleanStory(raw){
  if(!Array.isArray(raw))return [];
@@ -811,6 +819,7 @@ window.addEventListener('focus',()=>refreshSharedConversation());
 
 function stopVoice(){
  audioEpoch++;
+ if(mouthFrame)cancelAnimationFrame(mouthFrame);mouthFrame=0;window.lunaMotion?.mouthLevel(0);
  if(activeAudio){activeAudio.pause();activeAudio.onended=null;activeAudio.onerror=null;activeAudio=null}
  if(activeAudioUrl){URL.revokeObjectURL(activeAudioUrl);activeAudioUrl=null}
  if('speechSynthesis' in window)speechSynthesis.cancel();
@@ -838,7 +847,7 @@ function speakBrowser(text,epoch,character){
  else utterance.lang='es-MX';
  utterance.pitch=1.05;
  utterance.onstart=()=>{if(epoch===audioEpoch)setState('speaking')};
- utterance.onend=utterance.onerror=()=>{if(epoch===audioEpoch)setState('idle')};
+ utterance.onend=utterance.onerror=()=>{if(epoch===audioEpoch){window.lunaMotion?.mouthLevel(0);setState('idle')}};
  speechSynthesis.speak(utterance);
 }
 async function speak(text,character){
@@ -854,8 +863,15 @@ async function speak(text,character){
   activeAudioUrl=URL.createObjectURL(blob);
   const audio=new Audio(activeAudioUrl);
   activeAudio=audio;
+    let mouthAnalyser=null,mouthData=null,mouthValue=0,mouthSource=null;
+   if(window.lunaMotion?.supportsMouth?.()&&window.AudioContext){
+     try{mouthContext=mouthContext||new AudioContext();if(mouthContext.state==='suspended')await mouthContext.resume();mouthSource=mouthContext.createMediaElementSource(audio);mouthAnalyser=mouthContext.createAnalyser();mouthAnalyser.fftSize=256;mouthData=new Uint8Array(mouthAnalyser.fftSize);mouthSource.connect(mouthAnalyser);mouthAnalyser.connect(mouthContext.destination)}catch{mouthAnalyser=null;window.lunaMotion?.mouthLevel(0)}
+   }
+   const animateMouth=()=>{if(!mouthAnalyser||epoch!==audioEpoch||activeAudio!==audio)return;mouthAnalyser.getByteTimeDomainData(mouthData);let sum=0;for(const sample of mouthData){const v=(sample-128)/128;sum+=v*v;}const rms=Math.sqrt(sum/mouthData.length),target=rms<.018?0:rms<.042?1:rms<.09?2:3;mouthValue+=(target-mouthValue)*(target>mouthValue?.68:.32);window.lunaMotion?.mouthLevel(mouthValue<.45?0:Math.round(mouthValue));mouthFrame=requestAnimationFrame(animateMouth)};
+   if(mouthAnalyser)mouthFrame=requestAnimationFrame(animateMouth);
   audio.onended=audio.onerror=()=>{
    if(epoch!==audioEpoch)return;
+    if(mouthFrame)cancelAnimationFrame(mouthFrame);mouthFrame=0;window.lunaMotion?.mouthLevel(0);try{mouthSource?.disconnect();mouthAnalyser?.disconnect()}catch{}mouthSource=null;mouthAnalyser=null;
    if(activeAudioUrl)URL.revokeObjectURL(activeAudioUrl);
    activeAudioUrl=null;activeAudio=null;setState('idle');
   };
@@ -863,6 +879,7 @@ async function speak(text,character){
   if(epoch===audioEpoch)setState('speaking');
  }catch(e){
   if(epoch===audioEpoch&&character===cur){
+    if(mouthFrame)cancelAnimationFrame(mouthFrame);mouthFrame=0;window.lunaMotion?.mouthLevel(0);
    if(activeAudioUrl)URL.revokeObjectURL(activeAudioUrl);
    activeAudioUrl=null;activeAudio=null;
    $('#audio-note').hidden=false;$('#audio-note').textContent='La voz del servidor no está disponible; se intentará usar la voz del navegador.';
@@ -903,10 +920,18 @@ const sceneControlKey='luna.scenecontrol.v1';
 function readSceneControls(){try{const v=JSON.parse(localStorage.getItem(sceneControlKey)||'{}');return v&&typeof v==='object'&&!Array.isArray(v)?v:{};}catch{return {};}}
 function sceneSettings(character=cur){const r=readSceneControls()[character]||{};return {mode:['chat','solo','sleep'].includes(r.mode)?r.mode:'chat',lead:r.lead===true,welcome:r.welcome!==false,wakeTime:/^\d{2}:\d{2}$/.test(r.wakeTime||'')?r.wakeTime:'07:00',sleptAt:Number(r.sleptAt)||0,wakeAt:Number(r.wakeAt)||0,sharedSleep:r.sharedSleep===true,lastGreeting:Number(r.lastGreeting)||0,lastActive:Number(r.lastActive)||0,lastAttempt:Number(r.lastAttempt)||0};}
 function saveSceneSettings(character,patch){const all=readSceneControls();all[character]={...sceneSettings(character),...patch};localStorage.setItem(sceneControlKey,JSON.stringify(all));if(character===cur)syncSceneControls();}
+addEventListener('storage',e=>{if(e.key===sceneControlKey)syncSceneControls();});addEventListener('focus',syncSceneControls);
 function syncSceneControls(){syncChatMode();syncTimeline();const r=sceneSettings();$('#scene-indicator').textContent=r.mode==='solo'?'Narrando a solas · NPCs responden al interactuar':r.mode==='sleep'?'Descansando · escena en pausa':(r.lead?'Ella lleva la iniciativa':'Conversación compartida');$('#scene-lead-stop').hidden=!r.lead;$('#scene-start').setAttribute('aria-pressed',String(r.lead));$('#scene-mode').value=r.mode;$('#scene-welcome').checked=r.welcome;$('#scene-wake').value=r.wakeTime;$('#scene-note').textContent=r.mode==='solo'?'Narración a solas: tus descripciones siguen sin respuesta. Si hablas o interactúas con alguien presente, ese personaje podrá contestar. Draconia no participa mientras está ausente. Usa /juntos o Ella empieza para retomar.':r.mode==='sleep'?'Descansando: la escena de despertar podrá aparecer al volver a abrir después de la hora elegida.':'Conversación compartida. /solo · /juntos · /iniciativa · /dormir';}
 function nextSceneMorning(now,time){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santo_Domingo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now)).map(p=>[p.type,p.value]));const [hh,mm]=time.split(':').map(Number);let wake=Date.UTC(+parts.year,+parts.month-1,+parts.day,hh+4,mm);if(wake<=now)wake+=86400000;return Math.max(wake,now+4*3600000);}
 function markSceneSleep(character,text='',now=Date.now()){const r=sceneSettings(character);saveSceneSettings(character,{mode:'sleep',sleptAt:now,wakeAt:nextSceneMorning(now,r.wakeTime),sharedSleep:r.mode!=='solo'&&/\b(nos (?:quedamos|vamos|acostamos|dormimos)|ambos|los dos|dormimos juntos|misma cama|a tu lado|a mi lado|volvemos a quedarnos)\b/i.test(text),lastActive:now});cancelFollowup(character);}
-function sceneCommand(q){const t=q.trim();if(/^\/?(?:solo|retomo el rol yo solo|retomo el rol a solas|sigo el rol yo solo)$/i.test(t.replace(/^\*+|\*+$/g,'')))return {mode:'solo',text:''};const m=t.match(/^\/(solo|juntos|iniciativa|dormir)(?:\s+([\s\S]+))?$/i);if(m)return {mode:m[1].toLowerCase()==='juntos'?'chat':m[1].toLowerCase(),text:m[2]||''};if(/^\*?(?:ella toma la iniciativa(?: del rol)?|que ella empiece el rol)\*?$/i.test(t))return {mode:'iniciativa',text:''};return null;}
+function sceneCommand(q){
+ // Only explicit slash commands may change scene mode. Roleplay actions or
+ // dialogue wrapped in asterisks must never silently switch to solo mode.
+ const t=q.trim(),m=t.match(/^\/(solo|juntos|iniciativa|dormir)(?:\s+([\s\S]+))?$/i);
+ if(!m)return null;
+ const command=m[1].toLowerCase();
+ return {mode:command==='juntos'?'chat':command,text:m[2]||''};
+}
 function saysSceneSleep(q){const t=q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');if(/[?¿]/.test(t)||/\b(?:si|no|quizas|tal vez)\s+(?:nos|me|ambos|volvemos|empezamos)\b/.test(t))return false;return /\b(?:nos (?:quedamos dormidos|vamos a dormir|acostamos a dormir)|me (?:quedo dormido|voy a dormir)|(?:ambos|los dos|nosotros).{0,50}(?:dormidos|a dormir)|volvemos a quedarnos dormidos|buenas noches.*(?:cierro|dormir))\b/.test(t);}
 async function maybeSceneWelcome(){if(rhythmDraft().holding)return;if(document.hidden||busy.has(cur)||$('#q').value.trim()||syncConflict)return;const r=sceneSettings();if(r.mode==='solo')return;const now=Date.now();if(now-r.lastAttempt<10*60000)return;if(r.mode==='sleep'){if(r.wakeAt&&now>=r.wakeAt)await ask('',null,{kind:'wake'});return;}const last=Math.max(r.lastActive,conversations[cur].at(-1)?.at||0);if(r.welcome&&now-r.lastGreeting>=6*3600000&&(!last||now-last>=30*60000))await ask('',null,{kind:'welcome'});}
 $('#knowledge-review').onclick=reviewKnowledge;
@@ -920,7 +945,11 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 setInterval(maybeSceneWelcome,60000);
 async function ask(q,edit=null,event=null){
  if(event&&rhythmDraft().holding){$('#rhythm-note').textContent='Termina tu borrador con Dejarla responder antes de iniciar otra escena.';return;}
- if(!edit&&!event){const command=sceneCommand(q);if(command){cancelFollowup(cur);stopVoice();setState('idle');if(command.mode==='iniciativa')return requestInitiative();if(command.mode==='solo'){await beginSolo();if(!command.text)return;return ask(command.text);}if(command.mode==='dormir'){markSceneSleep(cur,command.text);if(!command.text)return;event={kind:'local'};q=command.text;}else{saveSceneSettings(cur,{mode:command.mode,lastActive:Date.now()});if(!command.text)return;q=command.text;}}}
+ if(!edit&&!event){
+  const visibleMode=$('#scene-mode').value;
+  if(['chat','solo','sleep'].includes(visibleMode)&&sceneSettings(cur).mode!==visibleMode)saveSceneSettings(cur,{mode:visibleMode});
+  const command=sceneCommand(q);if(command){cancelFollowup(cur);stopVoice();setState('idle');if(command.mode==='iniciativa')return requestInitiative();if(command.mode==='solo'){await beginSolo();if(!command.text)return;return ask(command.text);}if(command.mode==='dormir'){markSceneSleep(cur,command.text);if(!command.text)return;event={kind:'local'};q=command.text;}else{saveSceneSettings(cur,{mode:command.mode,lastActive:Date.now()});if(!command.text)return;q=command.text;}}
+ }
 
  const character=cur;
  if(busy.has(character))return;
@@ -1017,7 +1046,7 @@ async function askStored(q,character,edit=null,event=null){
   conversations[character]=edit?rollbackTurns:history;
   if(edit&&rollbackMemory)memories[character]=rollbackMemory;
   saveConversations();
-  if(character===cur){showConversation();if(!event){add('luna',(e.errorCode?e.message:'No pude completar la respuesta por un fallo técnico. Puedes reintentar.')+(e.requestId?' Referencia: '+e.requestId:''));$('#q').value=q;}else{if(event.kind==='return')saveTimeline(character,{note:'Regreso pendiente: no se pudo generar. Puedes reintentarlo.'});if(event.kind==='departure')saveTimeline(character,{note:'No se pudo generar la salida. Vuelve a elegir Narrar a solas para reintentar.'});$('#scene-note').textContent='No se pudo preparar el inicio. Puedes usar Ella empieza para reintentarlo.';}setState('idle');}
+   if(character===cur){showConversation();if(!event){add('luna',(e.errorCode?e.message:'No pude completar la respuesta por un fallo técnico. Puedes reintentar.')+' Tu mensaje sigue en el cuadro de escritura para que puedas reenviarlo cuando el servicio vuelva.'+(e.requestId?' Referencia: '+e.requestId:''));$('#q').value=q;}else{if(event.kind==='return')saveTimeline(character,{note:'Regreso pendiente: no se pudo generar. Puedes reintentarlo.'});if(event.kind==='departure')saveTimeline(character,{note:'No se pudo generar la salida. Vuelve a elegir Narrar a solas para reintentar.'});$('#scene-note').textContent='No se pudo preparar el inicio. Puedes usar Ella empieza para reintentarlo.';}setState('idle');}
  }finally{
   busy.delete(character);
   if(character===cur)document.querySelectorAll('.message-edit').forEach(b=>b.disabled=false);
@@ -1326,9 +1355,58 @@ setInterval(()=>{
 
 $('#file').onchange=e=>addPoses(e.target.files);
 $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
-$('#stage').ondragover=e=>e.preventDefault();$('#stage').ondrop=e=>{e.preventDefault();addPoses(e.dataTransfer.files)};
+ $('#stage').ondragover=e=>e.preventDefault();$('#stage').ondrop=e=>{e.preventDefault();addPoses(e.dataTransfer.files)};
+ let musicStream=null,musicTimer=0,musicRecorder=null,musicGeneration=0,musicBusy=false;
+ const musicStart=$('#music-start'),musicStop=$('#music-stop'),musicNote=$('#music-note');
+ function stopMusicListen(message='La escucha de música está detenida.'){
+  musicGeneration++;clearTimeout(musicTimer);musicTimer=0;musicBusy=false;
+  if(musicRecorder&&musicRecorder.state!=='inactive'){try{musicRecorder.stop()}catch{}}musicRecorder=null;
+  if(musicStream){musicStream.getTracks().forEach(track=>track.stop());musicStream=null;}
+  musicStart.disabled=false;musicStop.hidden=true;musicNote.textContent=message;
+ }
+ function musicBase64(buffer){const bytes=new Uint8Array(buffer);let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary)}
+ function planMusicSample(delay=22000,generation=musicGeneration){clearTimeout(musicTimer);musicTimer=setTimeout(()=>captureMusicSample(generation),delay)}
+ function captureMusicSample(generation){
+  if(!musicStream||generation!==musicGeneration)return;
+  if(cur!=='dracona'){stopMusicListen('La escucha se detuvo al cambiar de personaje.');return;}
+  if(musicBusy){planMusicSample(5000,generation);return;}
+  musicBusy=true;musicNote.textContent='Escuchando una muestra breve; no se analiza ni se envía video.';
+  const audioOnly=new MediaStream(musicStream.getAudioTracks());let recorder;
+  try{const mime=MediaRecorder.isTypeSupported('audio/webm;codecs=opus')?'audio/webm;codecs=opus':undefined;recorder=mime?new MediaRecorder(audioOnly,{mimeType:mime}):new MediaRecorder(audioOnly)}catch{musicBusy=false;musicNote.textContent='Este navegador no pudo iniciar la grabación de audio.';planMusicSample(12000,generation);return;}
+  musicRecorder=recorder;const chunks=[];recorder.ondataavailable=e=>{if(e.data?.size)chunks.push(e.data)};
+  recorder.onerror=()=>{musicBusy=false;musicNote.textContent='Hubo un problema capturando el audio. La escucha sigue activa.';planMusicSample(12000,generation)};
+  recorder.onstop=async()=>{
+   musicRecorder=null;if(generation!==musicGeneration||!musicStream)return;
+   const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});if(!blob.size){musicBusy=false;musicNote.textContent='No llegó una muestra de audio. Comprueba que la fuente siga sonando.';planMusicSample(12000,generation);return;}
+   try{
+    const audio=musicBase64(await blob.arrayBuffer()),response=await fetch('/api/music-comment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mime_type:blob.type,audio})});
+    const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||'Gemini no pudo analizar la muestra.');
+    if(generation!==musicGeneration||!musicStream)return;
+    const comment=String(result.comment||'').trim();if(!comment)throw new Error('Gemini no devolvió un comentario.');
+    conversations.dracona.push({role:'assistant',content:comment,at:Date.now(),music_reaction:true});saveConversations();if(cur==='dracona')showConversation();
+    musicNote.textContent='Draconia reaccionó a la música. Se enviará otra muestra dentro de un rato.';musicBusy=false;speak(comment,'dracona');
+    const waitForVoice=()=>{if(generation!==musicGeneration||!musicStream)return;if(state==='speaking'){musicTimer=setTimeout(waitForVoice,600);return;}planMusicSample(18000,generation)};musicTimer=setTimeout(waitForVoice,800);
+   }catch(error){if(generation!==musicGeneration)return;musicBusy=false;musicNote.textContent=(error.message||'No pude analizar el audio.')+' La escucha sigue activa; puedes detenerla cuando quieras.';planMusicSample(18000,generation)}
+  };
+  try{recorder.start();setTimeout(()=>{if(generation===musicGeneration&&recorder.state==='recording')recorder.stop()},8000)}catch{musicBusy=false;musicNote.textContent='No pude iniciar esta muestra de audio.';planMusicSample(12000,generation)}
+ }
+ musicStart.onclick=async()=>{
+  if(cur!=='dracona'){musicNote.textContent='Selecciona Draconia para escuchar música con ella.';return;}
+  if(!navigator.mediaDevices?.getDisplayMedia||!window.isSecureContext){musicNote.textContent='La captura de audio requiere abrir Luna desde HTTPS en un navegador compatible.';return;}
+  musicStart.disabled=true;musicNote.textContent='Elige la pestaña o pantalla que reproduce la música y activa compartir audio.';
+  try{
+   const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,systemAudio:'include',selfBrowserSurface:'exclude'}),tracks=stream.getAudioTracks();
+   if(!tracks.length){stream.getTracks().forEach(track=>track.stop());throw new Error('El navegador no compartió audio. Vuelve a intentarlo y marca compartir audio del sistema o de la pestaña.');}
+   musicStream=stream;const generation=++musicGeneration;musicStart.disabled=true;musicStop.hidden=false;
+   for(const track of stream.getTracks())track.onended=()=>{if(generation===musicGeneration)stopMusicListen('La fuente de audio dejó de compartirse.')};
+   musicNote.textContent='Escucha activa: muestras de 8 segundos cada 30 segundos. Solo se envía audio a Gemini; el video no se graba ni se envía. Pulsa Detener escucha para terminar.';planMusicSample(1200,generation);
+  }catch(error){musicStart.disabled=false;musicNote.textContent=error.name==='NotAllowedError'?'No se inició la escucha. Puedes activarla cuando quieras desde este botón.':(error.message||'No se pudo compartir el audio.')}
+ };
+ musicStop.onclick=()=>stopMusicListen();
+ new MutationObserver(()=>{if(cur!=='dracona'&&musicStream)stopMusicListen('La escucha se detuvo al cambiar de personaje.')}).observe(app,{attributes:true,attributeFilter:['data-char']});
+ addEventListener('beforeunload',()=>{if(musicStream)musicStream.getTracks().forEach(track=>track.stop())});
 </script>
-<script src="/static/conversation/dracona-motion.js?v=27-motion-once-20261202"></script>
+<script src="/static/conversation/dracona-motion.js?v=27.2-mouth-music-20261202"></script>
 </body></html>
 
 """
@@ -1451,6 +1529,71 @@ def voces():
 # LUNA AI — Selección de cerebro con respaldo
 # Sin cambiar las claves existentes en Render.
 # ==========================================
+
+_music_rate_lock = threading.Lock()
+_music_last_request = {}
+
+
+@app.post("/api/music-comment")
+def music_comment():
+    client = request.remote_addr or "unknown"
+    now = time.monotonic()
+    with _music_rate_lock:
+        previous = _music_last_request.get(client, 0)
+        if now - previous < 20:
+            return jsonify(error="Espera unos segundos antes de analizar otra muestra."), 429
+        _music_last_request[client] = now
+        if len(_music_last_request) > 1000:
+            active = {ip: stamp for ip, stamp in _music_last_request.items() if now - stamp < 3600}
+            _music_last_request.clear()
+            _music_last_request.update(active)
+    data = request.get_json(silent=True) or {}
+    encoded = data.get("audio", "")
+    mime_type = str(data.get("mime_type", "audio/webm")).split(";", 1)[0].strip().lower()
+    if mime_type not in {"audio/webm", "audio/ogg", "audio/wav", "audio/mp4"}:
+        return jsonify(error="Formato de audio no compatible."), 415
+    if not isinstance(encoded, str) or not encoded or len(encoded) > 1_800_000:
+        return jsonify(error="La muestra de audio está vacía o supera el límite."), 413
+    try:
+        audio_bytes = base64.b64decode(encoded, validate=True)
+    except (ValueError, TypeError):
+        return jsonify(error="No pude leer la muestra de audio."), 400
+    if not audio_bytes or len(audio_bytes) > 1_250_000:
+        return jsonify(error="La muestra de audio está vacía o supera el límite."), 413
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    if not key:
+        return jsonify(error="El modo música necesita una clave GEMINI_API_KEY configurada en Render."), 503
+    model = os.environ.get("GEMINI_MODEL", "gemini-3.1-flash-lite").strip()
+    prompt = (
+        "Eres Draconia, compañera de conversación en español. Escucha esta muestra breve de música. "
+        "Responde con una reacción natural de una o dos frases sobre lo que realmente percibes: ritmo, "
+        "instrumentos, energía o ambiente; puedes decir con naturalidad si te agrada o no. "
+        "Si el pulso invita claramente a bailar, puedes invitar al usuario "
+        "a bailar contigo de vez en cuando. No inventes el título, artista ni letra; si no se distingue algo, "
+        "no lo afirmes. Evita repetir la misma fórmula y no describas sonidos que no oyes."
+    )
+    payload = {"contents": [{"role": "user", "parts": [
+        {"text": prompt},
+        {"inline_data": {"mime_type": mime_type, "data": encoded}},
+    ]}], "generationConfig": {"maxOutputTokens": 120}}
+    url = "https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent"
+    req = Request(url, data=json.dumps(payload).encode("utf-8"), headers={
+        "Content-Type": "application/json", "x-goog-api-key": key,
+    }, method="POST")
+    try:
+        with urlopen(req, timeout=30) as response:
+            result = json.load(response)
+    except HTTPError as error:
+        status = error.code if error.code in (401, 403, 429, 500, 502, 503, 504) else 502
+        return jsonify(error="Gemini no pudo analizar la muestra de música (" + str(status) + ")."), status
+    except (URLError, TimeoutError):
+        return jsonify(error="No pude conectar con Gemini para analizar la música."), 502
+    candidates = result.get("candidates") or []
+    parts = candidates[0].get("content", {}).get("parts", []) if candidates and isinstance(candidates[0], dict) else []
+    comment = " ".join(part.get("text", "").strip() for part in parts if isinstance(part, dict) and isinstance(part.get("text"), str)).strip()
+    if not comment:
+        return jsonify(error="Gemini no devolvió un comentario sobre esta muestra."), 502
+    return jsonify(comment=comment[:600])
 
 def _gemini_answer(message, instrucciones, history=None, timeout=None):
     key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -2295,7 +2438,7 @@ def _dialogue_response(raw, character):
 @app.get("/api/version")
 def version():
     canon = _tifon_canon_status() if _tifon_canon_status else {"available": False}
-    return jsonify(build="tifon-memory-v27-20261201", tifon_canon=canon)
+    return jsonify(build="tifon-memory-v27.2-20261202", tifon_canon=canon)
 
 def _scene_text(value):
     return str(value or "").casefold().translate(str.maketrans("áéíóúüñ", "aeiouun"))
@@ -2637,10 +2780,20 @@ def _chat_failure(failures, request_id):
         code, text = 'provider_blocked', 'El proveedor no generó una respuesta para esta solicitud.'
     else:
         code, text = 'providers_unavailable', 'No pude completar la respuesta: fallaron los proveedores configurados. Puedes revisar el diagnóstico o reintentar.'
+    actions=[]
+    statuses={(f.get('provider'),f.get('http_status')) for f in failures}
+    if any(status in (401,403) for _,status in statuses):
+        actions.append('Revisa en Render la clave y los permisos del proveedor que devolvió 401/403 (en tu captura, Groq).')
+    if any(status==429 for _,status in statuses):
+        actions.append('El proveedor que devolvió 429 alcanzó su límite o cupo (en tu captura, OpenRouter); espera a que se restablezca o revisa el límite de la cuenta.')
+    if any(status is not None and status>=500 for _,status in statuses):
+        actions.append('El proveedor que devolvió 5xx está temporalmente no disponible; vuelve a intentar más tarde (en tu captura, Gemini).')
+    if actions:
+        text='No se generó respuesta. '+' '.join(actions)+' El mensaje queda en la caja de escritura para reenviarlo.'
     summary = _failure_summary(failures)
     if summary:
         text += " Detalle: " + summary + "."
-    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v27-20261201", retryable=any(f['retryable'] for f in failures)), 503
+    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v27.2-20261202", retryable=any(f['retryable'] for f in failures)), 503
 
 
 @app.post("/api/chat")
@@ -2688,7 +2841,7 @@ def chat():
         silent.update(brain='Escena local', model=None, requested_brain='OpenRouter' if preference == 'openrouter' else 'Gemini',
                       preferred_brain='OpenRouter' if preference == 'openrouter' else 'Gemini', routing_attempts=[],
                       chat_mode=chat_mode or ('role' if preference == 'openrouter' else 'normal'),
-                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v27-20261201')
+                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v27.2-20261202')
         return jsonify(silent)
     history = _clean_history(npc_scene['turns'], limit=12) if npc_scene else _knowledge_context(data, character, message)
     candidate_memory = data.get("memory")
@@ -2838,7 +2991,7 @@ def chat():
             response["routing_attempts"] = failures
             response["preferred_brain"] = enabled[0][0]
             response["request_id"] = request_id
-            response["build"] = "tifon-memory-v27-20261201"
+            response["build"] = "tifon-memory-v27.2-20261202"
             return jsonify(response)
         except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, RuntimeError) as error:
             detail = _failure_detail(name, error)
