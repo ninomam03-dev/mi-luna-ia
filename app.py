@@ -1328,7 +1328,7 @@ $('#file').onchange=e=>addPoses(e.target.files);
 $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#file').click()}};
 $('#stage').ondragover=e=>e.preventDefault();$('#stage').ondrop=e=>{e.preventDefault();addPoses(e.dataTransfer.files)};
 </script>
-<script src="/static/conversation/dracona-motion.js?v=26-secuencia-poses-20261130"></script>
+<script src="/static/conversation/dracona-motion.js?v=27-motion-once-20261202"></script>
 </body></html>
 
 """
