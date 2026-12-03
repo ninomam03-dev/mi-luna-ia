@@ -34,7 +34,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v27.5-20261202">
+<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v27.6-20261202">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -307,7 +307,7 @@ button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}
  <div class="pn r a"><span>Actividad</span><canvas class="pc" data-k="bars"></canvas></div>
  <div class="pn r b"><span>Sistema</span><canvas class="pc" data-k="ring"></canvas></div>
  <div id="empty">Suelta aquí las imágenes de <b id="et">Draconia</b>, o usa el botón +.<br>Mejor en PNG o WebP con fondo transparente, de 1024 px o más.</div>
-  <div id="av"><div id="portrait"><img id="avimg" alt="Personaje"><div class="fog"></div><svg id="talk-mouth" viewBox="0 0 1024 1536" preserveAspectRatio="none" aria-hidden="true"><path d="M477 341 Q504 330 539 338 Q535 359 505 363 Q484 359 477 341Z" fill="#f5c8bd" opacity=".97"/><path id="mouth-closed" data-mouth d="M489 347 Q508 352 529 343" fill="none" stroke="#9b555b" stroke-width="4" stroke-linecap="round"/><path id="mouth-small" data-mouth d="M489 347 Q508 352 529 343 Q518 357 500 356Z" fill="#8c3f45" stroke="#a75e62" stroke-width="2"/><path id="mouth-mid" data-mouth d="M487 346 Q507 352 531 342 Q532 355 516 360 Q498 360 487 346Z" fill="#632a34" stroke="#a75e62" stroke-width="3"/><path id="mouth-open" data-mouth d="M490 346 Q509 351 529 343 Q534 355 521 365 Q504 368 492 357Z" fill="#50222c" stroke="#a75e62" stroke-width="3"/><path data-mouth d="M499 350 Q511 353 522 348 Q515 355 503 354Z" fill="#f5d2ca" opacity=".72"/></svg></div></div>
+  <div id="av"><div id="portrait"><img id="avimg" alt="Personaje"><div class="fog"></div><svg id="talk-mouth" viewBox="0 0 1024 1536" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(0 120)"><path d="M477 341 Q504 330 539 338 Q535 359 505 363 Q484 359 477 341Z" fill="#f5c8bd" opacity=".97"/><path id="mouth-closed" data-mouth d="M489 347 Q508 352 529 343" fill="none" stroke="#9b555b" stroke-width="4" stroke-linecap="round"/><path id="mouth-small" data-mouth d="M489 347 Q508 352 529 343 Q518 357 500 356Z" fill="#8c3f45" stroke="#a75e62" stroke-width="2"/><path id="mouth-mid" data-mouth d="M487 346 Q507 352 531 342 Q532 355 516 360 Q498 360 487 346Z" fill="#632a34" stroke="#a75e62" stroke-width="3"/><path id="mouth-open" data-mouth d="M490 346 Q509 351 529 343 Q534 355 521 365 Q504 368 492 357Z" fill="#50222c" stroke="#a75e62" stroke-width="3"/><path data-mouth d="M499 350 Q511 353 522 348 Q515 355 503 354Z" fill="#f5d2ca" opacity=".72"/></g></svg></div></div>
  <div id="chars" role="group" aria-label="Personalidad"><button data-c="dracona" aria-pressed="true">Draconia</button><button data-c="rem" aria-pressed="false">Aurora</button><button data-c="luna" aria-pressed="false">Luna</button></div>
  <label id="holo">Holograma <input type="range" id="hr" min="0" max="100" value="55" aria-label="Intensidad del holograma"></label>
  <div id="poses"><label id="load" tabindex="0" title="Cargar imágenes">+<input type="file" id="file" accept="image/*" multiple hidden></label></div>
@@ -2464,7 +2464,7 @@ def _dialogue_response(raw, character):
 @app.get("/api/version")
 def version():
     canon = _tifon_canon_status() if _tifon_canon_status else {"available": False}
-    return jsonify(build="tifon-memory-v27.5-20261202", tifon_canon=canon)
+    return jsonify(build="tifon-memory-v27.6-20261202", tifon_canon=canon)
 
 def _scene_text(value):
     return str(value or "").casefold().translate(str.maketrans("áéíóúüñ", "aeiouun"))
@@ -2819,7 +2819,7 @@ def _chat_failure(failures, request_id):
     summary = _failure_summary(failures)
     if summary:
         text += " Detalle: " + summary + "."
-    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v27.5-20261202", retryable=any(f['retryable'] for f in failures)), 503
+    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v27.6-20261202", retryable=any(f['retryable'] for f in failures)), 503
 
 
 @app.post("/api/chat")
@@ -2867,7 +2867,7 @@ def chat():
         silent.update(brain='Escena local', model=None, requested_brain='OpenRouter' if preference == 'openrouter' else 'Gemini',
                       preferred_brain='OpenRouter' if preference == 'openrouter' else 'Gemini', routing_attempts=[],
                       chat_mode=chat_mode or ('role' if preference == 'openrouter' else 'normal'),
-                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v27.5-20261202')
+                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v27.6-20261202')
         return jsonify(silent)
     history = _clean_history(npc_scene['turns'], limit=12) if npc_scene else _knowledge_context(data, character, message)
     candidate_memory = data.get("memory")
@@ -3035,7 +3035,7 @@ def chat():
             response["routing_attempts"] = failures
             response["preferred_brain"] = enabled[0][0]
             response["request_id"] = request_id
-            response["build"] = "tifon-memory-v27.5-20261202"
+            response["build"] = "tifon-memory-v27.6-20261202"
             return jsonify(response)
         except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, RuntimeError) as error:
             detail = _failure_detail(name, error)
@@ -3176,3 +3176,4 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=int(os.environ.get("PORT", "5000"))
     )
+
