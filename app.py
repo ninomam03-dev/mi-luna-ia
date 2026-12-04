@@ -34,7 +34,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v28.3-20261203">
+<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v28.4-20261203">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -288,6 +288,33 @@ button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}
 #app[data-mode="avatar"]:not(.interface-clean) #music-tools #music-stop{background:rgba(100,30,48,.9)}
 @media(max-width:1000px){#app[data-mode="avatar"]:not(.interface-clean) #av{left:36%;height:80%;bottom:7%;max-width:57vw}#app[data-mode="avatar"]:not(.interface-clean) #wardrobe,#app[data-mode="avatar"]:not(.interface-clean) #holo{left:14px;width:220px}#app[data-mode="avatar"]:not(.interface-clean) #log{width:36%;padding-left:16px;padding-right:16px}#app[data-mode="avatar"]:not(.interface-clean) footer{padding-left:3%;padding-right:3%}#app[data-mode="avatar"]:not(.interface-clean) #music-tools{right:calc(3% + 76px);bottom:32px}}
 @media(max-width:700px){#app[data-mode="avatar"]:not(.interface-clean) #stage{background:radial-gradient(ellipse at 48% 35%,rgba(var(--accrgb),.1),transparent 54%),rgba(12,9,20,.72)}#app[data-mode="avatar"]:not(.interface-clean) #av{left:50%;height:52%;bottom:44%;max-width:80vw}#app[data-mode="avatar"]:not(.interface-clean) #chars{top:8px;left:50%}#app[data-mode="avatar"]:not(.interface-clean) #wardrobe{top:70px;left:12px;width:190px}#app[data-mode="avatar"]:not(.interface-clean) #wardrobe summary{min-height:46px;padding:8px 10px}#app[data-mode="avatar"]:not(.interface-clean) #holo{top:126px;left:12px;width:190px;padding:11px 10px}#app[data-mode="avatar"]:not(.interface-clean) #holo input{width:70px}#app[data-mode="avatar"]:not(.interface-clean) #log{top:auto;left:10px;right:10px;bottom:12%;width:auto;height:31%;max-height:31%;padding:64px 12px 10px;border:1px solid rgba(225,204,166,.14);border-radius:18px;background:rgba(17,12,24,.84)}#app[data-mode="avatar"]:not(.interface-clean) #log:before{top:10px;left:14px;height:46px;font-size:13px;padding-left:40px;background:radial-gradient(circle at 18px 18px,rgba(224,184,74,.24) 0 15px,transparent 16px)}#app[data-mode="avatar"]:not(.interface-clean) .m{font-size:11px;padding:9px 11px}#app[data-mode="avatar"]:not(.interface-clean) footer{padding:0 10px 10px}#app[data-mode="avatar"]:not(.interface-clean) #f{min-height:54px;padding:5px 6px;border-radius:18px}#app[data-mode="avatar"]:not(.interface-clean) #f input{font-size:12px;padding:8px 94px 8px 5px}#app[data-mode="avatar"]:not(.interface-clean) #f button{width:38px;height:40px}#app[data-mode="avatar"]:not(.interface-clean) #music-tools{right:58px;bottom:17px}#app[data-mode="avatar"]:not(.interface-clean) #music-tools button{min-height:34px;padding:5px 8px;font-size:10px}#app[data-mode="avatar"]:not(.interface-clean) #poses{left:12px;bottom:2%;}}
+
+/* v28.4: eliminar la proyección antigua y aligerar el núcleo */
+#app[data-mode="avatar"] #avatar-orbits{display:block;position:absolute;left:50%;top:48%;width:min(52vw,700px);height:min(70vh,680px);transform:translate(-50%,-50%);pointer-events:none;z-index:1;opacity:.78}
+#avatar-orbits{display:none}#avatar-orbits i{position:absolute;left:50%;top:50%;width:100%;height:27%;border:1px solid rgba(224,184,74,.42);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);box-shadow:0 0 14px rgba(224,184,74,.12);animation:orbit-slow 26s linear infinite}
+#avatar-orbits i:nth-child(2){width:90%;height:43%;border-color:rgba(61,220,132,.28);transform:translate(-50%,-50%) rotate(35deg);animation-duration:34s;animation-direction:reverse}
+#avatar-orbits i:nth-child(3){width:75%;height:67%;border-color:rgba(224,184,74,.22);transform:translate(-50%,-50%) rotate(-63deg);animation-duration:42s}
+@keyframes orbit-slow{to{rotate:360deg}}
+#app[data-mode="avatar"] #core,#app[data-mode="avatar"] #core2{display:none!important}
+#app[data-mode="avatar"] #av{z-index:2;filter:drop-shadow(0 8px 24px rgba(0,0,0,.2))}
+#app[data-mode="avatar"] #avimg{opacity:1!important;filter:drop-shadow(0 0 15px rgba(var(--gl,61,220,132),.24))!important}
+#app[data-mode="avatar"] #av:before,#app[data-mode="avatar"] #av:after,#app[data-mode="avatar"] #portrait:before,#app[data-mode="avatar"] #portrait:after,#app[data-mode="avatar"] #portrait .fog{display:none!important;visibility:hidden!important;filter:none!important}
+#app.interface-clean[data-mode="avatar"] #core-status,#app.interface-clean[data-mode="avatar"] #holo{display:none!important}
+#app[data-mode="avatar"]:not(.interface-clean) #avatar-orbits{left:33%;top:47%;opacity:.68}
+#app[data-mode="avatar"]:not(.interface-clean) #holo{top:calc(13% + 82px);bottom:auto;left:24px;translate:0 0;width:260px;justify-content:flex-start;padding:15px 16px;border-radius:16px;background:rgba(23,18,33,.76);border-color:rgba(224,184,74,.2);backdrop-filter:blur(16px)}
+#app[data-mode="avatar"]:not(.interface-clean) #av{height:88%;bottom:1%}
+#app.interface-clean[data-mode="core"] #core-status{top:calc(50% + min(34vh,26vw) + 24px)}
+#app.interface-clean[data-mode="core"] #f{max-width:390px;opacity:.42}
+#app[data-mode="core"] #core,#app[data-mode="core"] #core2{filter:none!important}
+@media(max-width:1000px){#app[data-mode="avatar"]:not(.interface-clean) #avatar-orbits{left:36%;width:55vw;height:60vh}}
+@media(max-width:700px){#app[data-mode="avatar"] #avatar-orbits{left:50%;top:33%;width:88vw;height:43vh}#app[data-mode="avatar"]:not(.interface-clean) #av{height:51%;bottom:44%}#app[data-mode="avatar"]:not(.interface-clean) #avatar-orbits{left:50%;top:32%;width:88vw;height:42vh}#app.interface-clean[data-mode="core"] #core-status{top:calc(50% + min(37vh,33vw) + 18px)}}
+
+/* Supresión final de adornos y filtros de la antigua proyección */
+#app #circuit-scenery{display:none!important}
+#app[data-mode="avatar"]{background:#0d0a14!important}
+#app[data-mode="avatar"] #stage{background:radial-gradient(ellipse at 33% 42%,rgba(61,220,132,.09),transparent 43%),radial-gradient(ellipse at 40% 25%,rgba(224,184,74,.08),transparent 48%),#0d0a14!important}
+#app[data-mode="avatar"] #core,#app[data-mode="avatar"] #core2{display:block!important}
+#app[data-mode="avatar"] #avimg{filter:drop-shadow(0 0 14px rgba(var(--gl,61,220,132),.2))!important;opacity:1!important}
 </style></head>
 <body>
 <div id="app" data-mode="core"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -343,6 +370,7 @@ button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}
  <div class="pn l b"><span>Voz de Luna</span><canvas class="pc" data-k="w2"></canvas></div>
  <div class="pn r a"><span>Actividad</span><canvas class="pc" data-k="bars"></canvas></div>
  <div class="pn r b"><span>Sistema</span><canvas class="pc" data-k="ring"></canvas></div>
+ <div id="avatar-orbits" aria-hidden="true"><i></i><i></i><i></i></div>
  <div id="empty">Suelta aquí las imágenes de <b id="et">Draconia</b>, o usa el botón +.<br>Mejor en PNG o WebP con fondo transparente, de 1024 px o más.</div>
   <div id="av"><div id="portrait"><img id="avimg" alt="Personaje"><div class="fog"></div><svg id="talk-mouth" viewBox="0 0 1024 1536" preserveAspectRatio="none" aria-hidden="true"><g transform="translate(0 120)"><path d="M477 341 Q504 330 539 338 Q535 359 505 363 Q484 359 477 341Z" fill="#f5c8bd" opacity=".97"/><path id="mouth-closed" data-mouth d="M489 347 Q508 352 529 343" fill="none" stroke="#9b555b" stroke-width="4" stroke-linecap="round"/><path id="mouth-small" data-mouth d="M489 347 Q508 352 529 343 Q518 357 500 356Z" fill="#8c3f45" stroke="#a75e62" stroke-width="2"/><path id="mouth-mid" data-mouth d="M487 346 Q507 352 531 342 Q532 355 516 360 Q498 360 487 346Z" fill="#632a34" stroke="#a75e62" stroke-width="3"/><path id="mouth-open" data-mouth d="M490 346 Q509 351 529 343 Q534 355 521 365 Q504 368 492 357Z" fill="#50222c" stroke="#a75e62" stroke-width="3"/><path data-mouth d="M499 350 Q511 353 522 348 Q515 355 503 354Z" fill="#f5d2ca" opacity=".72"/></g></svg></div></div>
  <div id="chars" role="group" aria-label="Personalidad"><button data-c="dracona" aria-pressed="true">Draconia</button><button data-c="rem" aria-pressed="false">Aurora</button><button data-c="luna" aria-pressed="false">Luna</button></div>
@@ -435,31 +463,28 @@ function resize(){D=Math.min(devicePixelRatio||1,2);const r=fit(cv,g);fit(cv2,g2
 addEventListener('resize',resize);
 function proj(p,ay,ax,R,cx,cy){const x=p[0]*Math.cos(ay)+p[2]*Math.sin(ay),z=-p[0]*Math.sin(ay)+p[2]*Math.cos(ay),y=p[1];const y2=y*Math.cos(ax)-z*Math.sin(ax),z2=y*Math.sin(ax)+z*Math.cos(ax),f=1/(1-z2*.25);return[cx+x*R*f,cy+y2*R*f,z2]}
 function drawCleanCore(t){
- const cx=W*.5,cy=H*.47,R=Math.min(W*.205,H*.29),cm=mix(CORE0,CORE1,pm),c1='rgb('+cm+')',c2='rgb('+mix(CORE1,CORE0,pm)+')',wake=state==='listening',talk=state==='speaking',think=state==='thinking',pulse=1+level*.055+(talk?.045*Math.sin(t*8):think?.025*Math.sin(t*3):0),rr=R*pulse;
- const glow=g.createRadialGradient(cx,cy,rr*.08,cx,cy,rr*2.15);glow.addColorStop(0,'rgba('+cm+',.19)');glow.addColorStop(.5,'rgba('+cm+',.065)');glow.addColorStop(1,'rgba('+cm+',0)');g.fillStyle=glow;g.fillRect(0,0,W,H);
+ const cx=W*.5,cy=H*.46,R=Math.min(W*.265,H*.34),cm=mix(CORE0,CORE1,pm),c1='rgb('+cm+')',c2='rgb('+mix(CORE1,CORE0,pm)+')',talk=state==='speaking',think=state==='thinking',pulse=1+level*.025+(talk?.025*Math.sin(t*6):think?.012*Math.sin(t*2):0),r=R*pulse;
+ const glow=g.createRadialGradient(cx,cy,r*.12,cx,cy,r*2.1);glow.addColorStop(0,'rgba('+cm+',.14)');glow.addColorStop(.48,'rgba('+cm+',.045)');glow.addColorStop(1,'rgba('+cm+',0)');g.fillStyle=glow;g.fillRect(0,0,W,H);
  if(app.dataset.coreStyle==='radial'){
-  const sphere=g.createRadialGradient(cx-rr*.22,cy-rr*.28,rr*.05,cx,cy,rr);sphere.addColorStop(0,'rgba(255,239,192,.23)');sphere.addColorStop(.34,'rgba('+cm+',.16)');sphere.addColorStop(.78,'rgba('+cm+',.035)');sphere.addColorStop(1,'rgba('+cm+',0)');g.fillStyle=sphere;g.beginPath();g.arc(cx,cy,rr*.78,0,6.283);g.fill();
-  g.save();g.globalCompositeOperation='lighter';
-  for(let shell=0;shell<3;shell++){const rad=rr*(.76+shell*.11),phase=t*(shell%2?-.13:.09)+shell*1.9;g.beginPath();for(let i=0;i<=180;i++){const a=i/180*6.283,x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad*(.84+shell*.035);i?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=shell===1?'rgba('+mix([224,184,74],cm,pm)+',.7)':'rgba('+cm+','+(.42-shell*.07)+')';g.lineWidth=shell===1?1.5:1;g.setLineDash(shell===2?[2,7]:[]);g.lineDashOffset=-t*13*(shell+1);g.stroke();g.setLineDash([])}
-  for(let band=0;band<8;band++){const tilt=band*Math.PI/8+t*.08,flatten=.18+Math.abs(Math.sin(tilt))*.7;g.beginPath();for(let j=0;j<=100;j++){const a=j/100*6.283,x=Math.cos(a)*rr*.73*Math.cos(tilt),y=Math.sin(a)*rr*.73*flatten;const X=cx+x*Math.cos(tilt)-y*Math.sin(tilt),Y=cy+x*Math.sin(tilt)+y*Math.cos(tilt);j?g.lineTo(X,Y):g.moveTo(X,Y)}g.strokeStyle='rgba('+cm+','+(band%2?.15:.32)+')';g.lineWidth=.8;g.stroke()}
-  for(let spiral=0;spiral<3;spiral++){g.beginPath();for(let j=0;j<=240;j++){const q=j/240,a=q*6.283*2.15+t*(spiral%2?-.18:.16)+spiral*2.094,rad=rr*(.1+.66*Math.sin(q*Math.PI));const x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad*.77;j?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=spiral===1?'rgba('+mix([224,184,74],cm,pm)+',.82)':'rgba('+cm+',.66)';g.lineWidth=spiral===1?1.7:1.15;g.shadowColor=c1;g.shadowBlur=10;g.stroke()}
-  const count=260;for(let i=0;i<count;i++){const u=(i+.5)/count,y=1-2*u,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.399963+t*(i%2?.09:-.06),x=Math.cos(a)*r,z=Math.sin(a)*r,px=cx+x*rr*.75,py=cy+y*rr*.75,front=(z+1)/2,bright=.3+.55*front;g.globalAlpha=bright;g.fillStyle=i%9===0?'#f3d78c':i%5===0?c2:c1;g.beginPath();g.arc(px,py,(i%7===0?1.7:1)*(0.7+front*.6),0,6.283);g.fill()}g.globalAlpha=1;
-  for(let i=0;i<72;i++){const a=i*6.283/72,major=i%6===0,r0=rr*.91,len=major?10:4;g.beginPath();g.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);g.lineTo(cx+Math.cos(a)*(r0+len),cy+Math.sin(a)*(r0+len));g.strokeStyle=major?'rgba('+cm+',.65)':'rgba('+cm+',.28)';g.lineWidth=major?1:.7;g.stroke()}
-  for(let i=0;i<3;i++){const a=t*(.25+i*.08)+i*2.094,ox=Math.cos(a)*rr*.95,oy=Math.sin(a)*rr*.44,orb=i===1?'#f4d489':c1;g.fillStyle=orb;g.shadowColor=orb;g.shadowBlur=12;g.beginPath();g.arc(cx+ox,cy+oy,2.5+(talk?level:0),0,6.283);g.fill()}g.restore();
-  g.save();g.globalCompositeOperation='lighter';const gem=rr*(.07+(talk?level*.018:0)),gr=g.createRadialGradient(cx,cy,0,cx,cy,gem*3);gr.addColorStop(0,'rgba(255,250,224,.98)');gr.addColorStop(.2,'rgba('+cm+',.9)');gr.addColorStop(1,'rgba('+cm+',0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,gem*3,0,6.283);g.fill();g.restore();
+  const sphere=g.createRadialGradient(cx-r*.22,cy-r*.28,r*.03,cx,cy,r*.86);sphere.addColorStop(0,'rgba(255,242,205,.24)');sphere.addColorStop(.4,'rgba('+cm+',.12)');sphere.addColorStop(1,'rgba('+cm+',0)');g.fillStyle=sphere;g.beginPath();g.arc(cx,cy,r*.82,0,6.283);g.fill();g.save();g.beginPath();g.arc(cx,cy,r*.82,0,6.283);g.clip();g.globalCompositeOperation='lighter';
+  for(let k=0;k<5;k++){const tilt=k*Math.PI/5+t*.035,flat=.16+Math.abs(Math.sin(tilt))*.67;g.beginPath();for(let j=0;j<=64;j++){const a=j/64*6.283,x=Math.cos(a)*r*.76*Math.cos(tilt),y=Math.sin(a)*r*.76*flat,X=cx+x*Math.cos(tilt)-y*Math.sin(tilt),Y=cy+x*Math.sin(tilt)+y*Math.cos(tilt);j?g.lineTo(X,Y):g.moveTo(X,Y)}g.strokeStyle='rgba('+cm+','+(k%2?.14:.29)+')';g.lineWidth=.8;g.stroke()}
+  for(let k=0;k<3;k++){g.beginPath();for(let j=0;j<=100;j++){const q=j/100,a=q*6.283*2.05+t*(k%2?-.12:.1)+k*2.094,rad=r*(.08+.67*Math.sin(q*Math.PI)),x=cx+Math.cos(a)*rad,y=cy+Math.sin(a)*rad*.77;j?g.lineTo(x,y):g.moveTo(x,y)}g.strokeStyle=k===1?'rgba('+mix([224,184,74],cm,pm)+',.78)':'rgba('+cm+',.5)';g.lineWidth=k===1?1.6:1;g.stroke()}
+  for(let i=0;i<132;i++){const u=(i+.5)/132,y=1-2*u,rr=Math.sqrt(Math.max(0,1-y*y)),a=i*2.399963+t*(i%2?.045:-.035),x=Math.cos(a)*rr,z=Math.sin(a)*rr,front=(z+1)/2;g.globalAlpha=.25+.58*front;g.fillStyle=i%11===0?'#f3d78c':i%4===0?c2:c1;g.beginPath();g.arc(cx+x*r*.79,cy+y*r*.79,i%9===0?1.8:1,0,6.283);g.fill()}g.globalAlpha=1;g.restore();
+  for(let i=0;i<64;i++){const a=i*6.283/64,major=i%8===0,r0=r*.88,len=major?9:3;g.beginPath();g.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);g.lineTo(cx+Math.cos(a)*(r0+len),cy+Math.sin(a)*(r0+len));g.strokeStyle=major?'rgba('+mix([224,184,74],cm,pm)+',.68)':'rgba('+cm+',.3)';g.lineWidth=major?1.2:.7;g.stroke()}
+  const gr=g.createRadialGradient(cx,cy,0,cx,cy,r*.22);gr.addColorStop(0,'rgba(255,250,227,.95)');gr.addColorStop(.18,'rgba('+cm+',.78)');gr.addColorStop(1,'rgba('+cm+',0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,r*.22,0,6.283);g.fill();
  }else{
   g.save();g.translate(cx,cy);g.globalCompositeOperation='lighter';
-  for(let ring=0;ring<12;ring++){const r=rr*(.18+ring*.071),phase=t*(ring%2?-.08:.12)+ring*.22;g.beginPath();g.arc(0,0,r,phase,phase+(ring%3===0?5.25:6.283));g.strokeStyle=ring%4===0?'rgba('+mix([224,184,74],cm,pm)+',.72)':'rgba('+cm+','+(.18+(ring%3)*.07)+')';g.lineWidth=ring%4===0?1.8:.8;g.setLineDash(ring%2?[2,5]:[]);g.lineDashOffset=-t*8;g.stroke();g.setLineDash([])}
-  for(let i=0;i<144;i++){const a=i*6.283/144,r0=rr*.9,len=i%12===0?13:i%4===0?7:3;g.beginPath();g.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);g.lineTo(Math.cos(a)*(r0+len),Math.sin(a)*(r0+len));g.strokeStyle=i%12===0?'rgba('+mix([224,184,74],cm,pm)+',.86)':'rgba('+cm+','+(i%4===0?.48:.2)+')';g.lineWidth=i%12===0?1.5:.7;g.stroke()}
-  for(let band=0;band<4;band++){const r=rr*(.33+band*.135),a0=t*(band%2?-.14:.11)+band*1.57;for(let seg=0;seg<8;seg++){if((seg+band)%3===0)continue;const a=a0+seg*6.283/8;g.beginPath();g.arc(0,0,r,a,a+.48);g.strokeStyle=(seg+band)%2?'rgba('+cm+',.52)':'rgba('+mix([224,184,74],cm,pm)+',.72)';g.lineWidth=2+((seg+band)%3)*1.2;g.stroke()}}
-  for(let i=0;i<4;i++){const a=t*(i%2?-.22:.19)+i*1.57,rad=rr*(.98+(i%2)*.18);g.beginPath();g.ellipse(0,0,rad,rad*(i%2?.35:.72),a,0,6.283);g.strokeStyle=i%2?'rgba('+cm+',.42)':'rgba('+mix([224,184,74],cm,pm)+',.62)';g.lineWidth=i%2?1:1.5;g.stroke();const x=Math.cos(a+t*.7)*rad,y=Math.sin(a+t*.7)*rad*(i%2?.35:.72);g.fillStyle=i%2?c1:'#f5dfaa';g.shadowColor=g.fillStyle;g.shadowBlur=12;g.beginPath();g.arc(x,y,2.5,0,6.283);g.fill()}
-  const center=rr*.15,diamond=[[0,-center],[center*.8,0],[0,center],[-center*.8,0]];g.beginPath();diamond.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fillStyle='rgba('+cm+',.16)';g.fill();g.strokeStyle='rgba(255,229,164,.9)';g.lineWidth=2;g.shadowColor='rgba('+cm+',.9)';g.shadowBlur=20;g.stroke();g.beginPath();g.arc(0,0,center*.45,0,6.283);g.fillStyle='rgba(255,249,224,.9)';g.fill();g.restore();
+  for(let i=0;i<18;i++){const radius=r*(.13+i*.047),offset=t*(i%2?-.08:.1)+i*.14;g.beginPath();if(i%3===0){g.arc(0,0,radius,offset,offset+4.8)}else{g.arc(0,0,radius,0,6.283)}g.strokeStyle=i%4===0?'rgba('+mix([224,184,74],cm,pm)+',.72)':'rgba('+cm+','+(.20+(i%4)*.055)+')';g.lineWidth=i%4===0?1.7:.75;g.stroke()}
+  for(let i=0;i<128;i++){const a=i*6.283/128,r0=r*.88,len=i%16===0?14:i%4===0?7:3;g.beginPath();g.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);g.lineTo(Math.cos(a)*(r0+len),Math.sin(a)*(r0+len));g.strokeStyle=i%16===0?'rgba('+mix([224,184,74],cm,pm)+',.9)':'rgba('+cm+','+(i%4===0?.48:.22)+')';g.lineWidth=i%16===0?1.4:.65;g.stroke()}
+  for(let band=0;band<5;band++){const radius=r*(.33+band*.115),phase=t*(band%2?-.11:.12)+band*1.1;for(let seg=0;seg<12;seg++){if((seg+band)%4===0)continue;const start=seg*6.283/12+phase;g.beginPath();g.arc(0,0,radius,start,start+.31+(seg%3)*.05);g.strokeStyle=(seg+band)%2?'rgba('+cm+',.58)':'rgba('+mix([224,184,74],cm,pm)+',.75)';g.lineWidth=1.2+(seg%3)*.55;g.stroke()}}
+  for(let i=0;i<3;i++){const radius=r*(.97+i*.08);g.beginPath();g.arc(0,0,radius,t*(i%2?-.12:.09)+i*1.3,t*(i%2?-.12:.09)+i*1.3+5.4);g.strokeStyle=i===1?'rgba('+mix([224,184,74],cm,pm)+',.55)':'rgba('+cm+',.3)';g.lineWidth=.8;g.stroke()}
+  const size=r*.13;g.beginPath();g.moveTo(0,-size);g.lineTo(size*.7,0);g.lineTo(0,size);g.lineTo(-size*.7,0);g.closePath();g.fillStyle='rgba('+cm+',.16)';g.fill();g.strokeStyle='rgba(255,231,174,.9)';g.lineWidth=1.7;g.stroke();g.beginPath();g.arc(0,0,size*.38,0,6.283);g.fillStyle='rgba(255,251,230,.94)';g.fill();g.restore();
  }
- const orbitColors=[c1,'rgb('+mix([224,184,74],cm,pm)+')'];for(let i=0;i<3;i++){const a=t*(.13+i*.055)*(i===1?-1:1)+i*1.047;g.save();g.translate(cx,cy);g.rotate(a);g.beginPath();g.ellipse(0,0,rr*(1.04+i*.13),rr*(.26+i*.045),0,0,6.283);g.strokeStyle=orbitColors[i%2];g.globalAlpha=.3+i*.09;g.lineWidth=i===1?1.5:.8;g.stroke();g.restore()}
 }
 function drawCore(t){
  g.clearRect(0,0,W,H);
- if(app.classList.contains('interface-clean')){drawCleanCore(t);g2.clearRect(0,0,W,H);return;}
+ if(mode==='avatar'){g2.clearRect(0,0,W,H);return;}
+ drawCleanCore(t);g2.clearRect(0,0,W,H);return;
  const cx=W/2,av=mode==='avatar',clean=app.classList.contains('interface-clean')&&mode==='core',Rk=Math.min(W*(clean?.15:.17),H*(clean?.24:.27)),Ra=Math.min(W*.15,H*.2),R=Rk+(Ra-Rk)*mf,cy=H*(clean?.5:.45-.05*mf),py=cy+R*1.55+(H*.86-(H*.4+Ra*1.55))*mf,act=1+level*.9+(state==='thinking'?.4:0);
  let gr=g.createRadialGradient(cx,cy,0,cx,cy,R*2.6);gr.addColorStop(0,'rgba('+ACC+','+(.26*act)+')');gr.addColorStop(1,'rgba('+ACC+',0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
  if(!clean){
@@ -2585,7 +2610,7 @@ def _dialogue_response(raw, character):
 @app.get("/api/version")
 def version():
     canon = _tifon_canon_status() if _tifon_canon_status else {"available": False}
-    return jsonify(build="tifon-memory-v28.3-20261203", tifon_canon=canon)
+    return jsonify(build="tifon-memory-v28.4-20261203", tifon_canon=canon)
 
 def _scene_text(value):
     return str(value or "").casefold().translate(str.maketrans("áéíóúüñ", "aeiouun"))
@@ -2940,7 +2965,7 @@ def _chat_failure(failures, request_id):
     summary = _failure_summary(failures)
     if summary:
         text += " Detalle: " + summary + "."
-    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v28.3-20261203", retryable=any(f['retryable'] for f in failures)), 503
+    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v28.4-20261203", retryable=any(f['retryable'] for f in failures)), 503
 
 
 @app.post("/api/chat")
@@ -2988,7 +3013,7 @@ def chat():
         silent.update(brain='Escena local', model=None, requested_brain='OpenRouter' if preference == 'openrouter' else 'Gemini',
                       preferred_brain='OpenRouter' if preference == 'openrouter' else 'Gemini', routing_attempts=[],
                       chat_mode=chat_mode or ('role' if preference == 'openrouter' else 'normal'),
-                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v28.3-20261203')
+                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v28.4-20261203')
         return jsonify(silent)
     history = _clean_history(npc_scene['turns'], limit=12) if npc_scene else _knowledge_context(data, character, message)
     candidate_memory = data.get("memory")
@@ -3156,7 +3181,7 @@ def chat():
             response["routing_attempts"] = failures
             response["preferred_brain"] = enabled[0][0]
             response["request_id"] = request_id
-            response["build"] = "tifon-memory-v28.3-20261203"
+            response["build"] = "tifon-memory-v28.4-20261203"
             return jsonify(response)
         except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, RuntimeError) as error:
             detail = _failure_detail(name, error)
