@@ -34,7 +34,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v28.0-20261203">
+<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v28.1-20261203">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -253,7 +253,7 @@ button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}
 #app[data-char="dracona"] #av{animation:none!important;transform:none!important}
 /* Luna v28 — vista de núcleo despejada y controles de voz opcionales */
 .hr{gap:10px}.mini-control{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--edge);border-radius:12px;background:rgba(25,19,35,.7);color:var(--mu);font:inherit;font-size:10px;cursor:pointer}.mini-control[aria-pressed="true"]{color:#f5e8c8;border-color:rgba(var(--accrgb),.55);background:rgba(var(--accrgb),.14);box-shadow:0 0 18px rgba(var(--accrgb),.1)}
-#app.interface-clean #log{display:none!important}#app.interface-clean #stage{background:radial-gradient(ellipse at 50% 48%,rgba(var(--accrgb),.055),transparent 52%)}#app.interface-clean .pn{opacity:.25;transform:scale(.88);transition:opacity .35s,transform .35s}#app.interface-clean .pn:hover{opacity:.8;transform:scale(1)}#app.interface-clean #circuit-scenery{opacity:.24}#app.interface-clean footer{padding:0 24px 16px;background:linear-gradient(transparent,rgba(9,7,17,.55))}#app.interface-clean #eq,#app.interface-clean #rhythm-tools,#app.interface-clean .composer-top,#app.interface-clean #music-tools,#app.interface-clean #narrative-note,#app.interface-clean #audio-note,#app.interface-clean #return-retry{display:none!important}#app.interface-clean #f{max-width:560px;padding:5px 7px;gap:7px;border-radius:18px;background:rgba(15,12,23,.65);box-shadow:0 8px 26px #0003;opacity:.72;transition:opacity .2s,background .2s,box-shadow .2s}#app.interface-clean #f:hover,#app.interface-clean #f:focus-within{opacity:1;background:rgba(20,15,30,.94);box-shadow:0 10px 32px #0006}#app.interface-clean #f button{width:36px;height:36px;border-radius:13px}#app.interface-clean #f input{font-size:12px;padding:8px 4px}#app.interface-clean #mic{box-shadow:0 0 0 0 rgba(var(--accrgb),.2)}#app.interface-clean[data-state="listening"] #mic{box-shadow:0 0 0 5px rgba(var(--accrgb),.16)}
+#app.interface-clean #log{display:none!important}#app.interface-clean #stage{background:radial-gradient(ellipse at 50% 50%,rgba(var(--accrgb),.08),transparent 55%)}#app.interface-clean .pn{opacity:0;pointer-events:none}#app.interface-clean #circuit-scenery{opacity:.19}#app.interface-clean #circuit-scenery{opacity:.24}#app.interface-clean footer{padding:0 24px 16px;background:linear-gradient(transparent,rgba(9,7,17,.55))}#app.interface-clean #eq,#app.interface-clean #rhythm-tools,#app.interface-clean .composer-top,#app.interface-clean #music-tools,#app.interface-clean #narrative-note,#app.interface-clean #audio-note,#app.interface-clean #return-retry{display:none!important}#app.interface-clean #f{max-width:560px;padding:5px 7px;gap:7px;border-radius:18px;background:rgba(15,12,23,.65);box-shadow:0 8px 26px #0003;opacity:.72;transition:opacity .2s,background .2s,box-shadow .2s}#app.interface-clean #f:hover,#app.interface-clean #f:focus-within{opacity:1;background:rgba(20,15,30,.94);box-shadow:0 10px 32px #0006}#app.interface-clean #f button{width:36px;height:36px;border-radius:13px}#app.interface-clean #f input{font-size:12px;padding:8px 4px}#app.interface-clean #mic{box-shadow:0 0 0 0 rgba(var(--accrgb),.2)}#app.interface-clean[data-state="listening"] #mic{box-shadow:0 0 0 5px rgba(var(--accrgb),.16)}
 @media(max-width:700px){.mini-control{padding:7px 8px}.mini-control span{display:none}.hr{gap:6px}#app.interface-clean footer{padding:0 12px 12px}#app.interface-clean #f{max-width:90vw}}</style></head>
 <body>
 <div id="app" data-mode="core"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -402,13 +402,14 @@ addEventListener('resize',resize);
 function proj(p,ay,ax,R,cx,cy){const x=p[0]*Math.cos(ay)+p[2]*Math.sin(ay),z=-p[0]*Math.sin(ay)+p[2]*Math.cos(ay),y=p[1];const y2=y*Math.cos(ax)-z*Math.sin(ax),z2=y*Math.sin(ax)+z*Math.cos(ax),f=1/(1-z2*.25);return[cx+x*R*f,cy+y2*R*f,z2]}
 function drawCore(t){
  g.clearRect(0,0,W,H);
- const cx=W/2,av=mode==='avatar',Rk=Math.min(W*.17,H*.27),Ra=Math.min(W*.15,H*.2),R=Rk+(Ra-Rk)*mf,cy=H*(.45-.05*mf),py=cy+R*1.55+(H*.86-(H*.4+Ra*1.55))*mf,act=1+level*.9+(state==='thinking'?.4:0);
+ const cx=W/2,av=mode==='avatar',clean=app.classList.contains('interface-clean'),Rk=Math.min(W*(clean?.15:.17),H*(clean?.24:.27)),Ra=Math.min(W*.15,H*.2),R=Rk+(Ra-Rk)*mf,cy=H*(clean?.5:.45-.05*mf),py=cy+R*1.55+(H*.86-(H*.4+Ra*1.55))*mf,act=1+level*.9+(state==='thinking'?.4:0);
  let gr=g.createRadialGradient(cx,cy,0,cx,cy,R*2.6);gr.addColorStop(0,'rgba('+ACC+','+(.26*act)+')');gr.addColorStop(1,'rgba('+ACC+',0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
+ if(!clean){
  gr=g.createLinearGradient(0,py,0,cy-R);gr.addColorStop(0,'rgba('+ACC+',.24)');gr.addColorStop(1,'rgba('+ACC+',0)');g.fillStyle=gr;g.beginPath();g.moveTo(cx-R*1.25,py);g.lineTo(cx+R*1.25,py);g.lineTo(cx+R*.8,cy-R);g.lineTo(cx-R*.8,cy-R);g.fill();
  for(let k=0;k<5;k++){const rx=R*(1+k*.32),a=.75-k*.12;g.beginPath();g.ellipse(cx,py+k*R*.012,rx,rx*.17,0,0,6.283);g.strokeStyle='rgba('+ACC+','+a+')';g.lineWidth=k?1:2;g.shadowColor='rgb('+ACC+')';g.shadowBlur=10;g.setLineDash(k===2?[6,10]:[]);g.lineDashOffset=-t*20*(k+1);g.stroke()}
- g.setLineDash([]);g.shadowBlur=0;
- gr=g.createRadialGradient(cx,py,0,cx,py,R*1.1);gr.addColorStop(0,'rgba('+ACC+',.5)');gr.addColorStop(1,'rgba('+ACC+',0)');g.fillStyle=gr;g.beginPath();g.ellipse(cx,py,R*1.1,R*.19,0,0,6.283);g.fill();
+ g.setLineDash([]);g.shadowBlur=0;gr=g.createRadialGradient(cx,py,0,cx,py,R*1.1);gr.addColorStop(0,'rgba('+ACC+',.5)');gr.addColorStop(1,'rgba('+ACC+',0)');g.fillStyle=gr;g.beginPath();g.ellipse(cx,py,R*1.1,R*.19,0,0,6.283);g.fill();
  parts.forEach(p=>{p.y=(p.y+p.s*dt)%1;const x=cx+Math.cos(p.a+t*.3)*R*p.r*1.1,y=py-p.y*(py-cy+R*.6);g.fillStyle='rgba('+ACC+','+(1-p.y)*.8+')';g.beginPath();g.arc(x,y,1.3,0,6.283);g.fill()});
+ }
  if(av&&performance.now()-modeT>800){g2.clearRect(0,0,W,H);return}
  const G0=g;g=g2;g.clearRect(0,0,W,H);
  const Rc=R*.78,beat=heart(t),e0=(1-Math.cos(t*6.283/EXPER))/2,e=SHARP?Math.pow(e0,1/2.2):e0*e0*(3-2*e0),RR=Rc*(1+(.36+.14*SHARP)*e),ay0=t*(calm?.08:.22),cm=mix(CORE0,CORE1,pm),cM='rgb('+cm+')',cO='rgb('+mix(CORE1,CORE0,pm)+')';
@@ -459,6 +460,17 @@ function drawCore(t){
   for(let q=0;q<=90;q++){const th=q/90*6.283,p=proj([Math.cos(th)*k,0,Math.sin(th)*k],sp,tl,Rc,cx,cy);q?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}
   g.strokeStyle=col;g.globalAlpha=.35;g.lineWidth=1;g.stroke();
   const th=t*(1.1-i*.3)+i*2,p=proj([Math.cos(th)*k,0,Math.sin(th)*k],sp,tl,Rc,cx,cy);g.globalAlpha=1;g.fillStyle='#fff';g.shadowColor=col;g.shadowBlur=12;g.beginPath();g.arc(p[0],p[1],2.6,0,6.283);g.fill();g.shadowBlur=0});
+
+ if(clean){
+  g.save();g.translate(cx,cy);g.globalCompositeOperation='lighter';g.lineCap='round';
+  const rr=Rc*1.58,spin=-t*.11,accent='rgba('+cm+',.78)',warm='rgba('+mix([224,184,74],[245,216,161],pm)+',.82)';
+  for(let band=0;band<3;band++){g.beginPath();g.arc(0,0,rr*(.80+band*.19),spin+band*2.09,spin+band*2.09+1.18);g.strokeStyle=band===1?warm:accent;g.lineWidth=band===1?2:1;g.shadowColor=band===1?warm:accent;g.shadowBlur=band===1?12:7;g.stroke()}
+  g.shadowBlur=0;g.setLineDash([2,8]);g.beginPath();g.arc(0,0,rr*1.23,t*.045,6.283+t*.045);g.strokeStyle='rgba('+cm+',.38)';g.lineWidth=1;g.stroke();g.setLineDash([]);
+  for(let i=0;i<96;i++){const a=i*6.283/96,major=i%8===0,len=major?12:5,r0=rr*1.27;g.beginPath();g.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);g.lineTo(Math.cos(a)*(r0+len),Math.sin(a)*(r0+len));g.strokeStyle=major?(i%16===0?warm:accent):'rgba('+cm+',.28)';g.lineWidth=major?1.3:.7;g.stroke()}
+  for(let layer=0;layer<3;layer++){const rad=Rc*(.45+layer*.2),phase=spin+layer*1.047;g.beginPath();for(let i=0;i<=6;i++){const a=i*6.283/6+phase,x=Math.cos(a)*rad,y=Math.sin(a)*rad;i?g.lineTo(x,y):g.moveTo(x,y)}g.closePath();g.strokeStyle=layer===1?warm:'rgba('+cm+','+(.42-layer*.07)+')';g.lineWidth=layer===1?1.5:1;g.stroke()}
+  for(let i=0;i<6;i++){const a=i*6.283/6+spin,r1=Rc*.7,r2=Rc*1.03,x1=Math.cos(a)*r1,y1=Math.sin(a)*r1,x2=Math.cos(a)*r2,y2=Math.sin(a)*r2;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle='rgba('+cm+',.38)';g.lineWidth=1;g.stroke();g.fillStyle=warm;g.beginPath();g.arc(x2,y2,2.2,0,6.283);g.fill()}
+  g.beginPath();g.moveTo(0,-Rc*.24);g.lineTo(Rc*.22,0);g.lineTo(0,Rc*.24);g.lineTo(-Rc*.22,0);g.closePath();g.fillStyle='rgba('+cm+',.08)';g.fill();g.strokeStyle=warm;g.lineWidth=1.5;g.shadowColor=warm;g.shadowBlur=15;g.stroke();g.beginPath();g.arc(0,0,Rc*.1,0,6.283);g.strokeStyle='rgba(255,245,220,.78)';g.lineWidth=1;g.stroke();g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over';
+ }
  g=G0;
 }
 function drawPanels(t){pcs.forEach(p=>{const x=p.x,w=p.w,h=p.h;if(!w)return;x.clearRect(0,0,w,h);
@@ -482,8 +494,8 @@ const LBL={idle:'Lista',listening:'Escuchando',thinking:'Pensando',speaking:'Hab
 function setState(s){state=s;window.lunaMotion?.state(s);$('#st').dataset.s=s;$('#stt').textContent=s==='idle'&&pendingFollowups.has(cur)?'Continuando…':(s==='idle'&&wakeEnabled?'Hey Luna activo':LBL[s])}
 function setMode(m){mode=m;modeT=performance.now();if(m==='core'){if(state==='listening'&&!wakeEnabled)setState('idle');showSelectedOutfit()}if(m==='avatar'){const v=$('#av');v.classList.remove('rev');void v.offsetWidth;v.classList.add('rev');if($('#q').value.trim()&&state==='idle')setState('listening')}app.dataset.mode=m;document.querySelectorAll('.tog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
 const cleanBtn=$('#clean-toggle'),wakeBtn=$('#wake-toggle');
-function setCleanView(on){app.classList.toggle('interface-clean',on);cleanBtn.setAttribute('aria-pressed',String(on));cleanBtn.title=on?'Mostrar conversación':'Ocultar conversación';try{localStorage.setItem('luna.clean-view.v1',on?'1':'0')}catch{}}
-setCleanView(localStorage.getItem('luna.clean-view.v1')==='1');cleanBtn.onclick=()=>setCleanView(!app.classList.contains('interface-clean'));
+function setCleanView(on){app.classList.toggle('interface-clean',on);cleanBtn.setAttribute('aria-pressed',String(on));cleanBtn.title=on?'Mostrar conversación':'Ocultar conversación';cleanBtn.querySelector('span').textContent=on?'Salir vista limpia':'Vista limpia';try{localStorage.setItem('luna.clean-view.v2',on?'1':'0')}catch{}}
+setCleanView(localStorage.getItem('luna.clean-view.v2')!=='0');cleanBtn.onclick=()=>setCleanView(!app.classList.contains('interface-clean'));
 let wakeEnabled=false,wakeRecognizer=null,wakeAwaiting=false,wakeRestartTimer=0;
 function wakeLabel(text){$('#stt').textContent=text}
 function stopWake(){wakeEnabled=false;wakeAwaiting=false;clearTimeout(wakeRestartTimer);const r=wakeRecognizer;wakeRecognizer=null;try{r?.stop()}catch{}wakeBtn.setAttribute('aria-pressed','false');wakeBtn.title='Activar escucha por Hey Luna';wakeLabel(state==='idle'?'Lista':LBL[state]);if(state==='listening'&&!speechRecognizer)setState('idle')}
@@ -1527,7 +1539,7 @@ header{box-shadow:0 1px 14px rgba(var(--accrgb),.1)}
 
 /* Luna v28 — vista de núcleo despejada y controles de voz opcionales */
 .hr{gap:10px}.mini-control{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--edge);border-radius:12px;background:rgba(25,19,35,.7);color:var(--mu);font:inherit;font-size:10px;cursor:pointer}.mini-control[aria-pressed="true"]{color:#f5e8c8;border-color:rgba(var(--accrgb),.55);background:rgba(var(--accrgb),.14);box-shadow:0 0 18px rgba(var(--accrgb),.1)}
-#app.interface-clean #log{display:none!important}#app.interface-clean #stage{background:radial-gradient(ellipse at 50% 48%,rgba(var(--accrgb),.055),transparent 52%)}#app.interface-clean .pn{opacity:.25;transform:scale(.88);transition:opacity .35s,transform .35s}#app.interface-clean .pn:hover{opacity:.8;transform:scale(1)}#app.interface-clean #circuit-scenery{opacity:.24}#app.interface-clean footer{padding:0 24px 16px;background:linear-gradient(transparent,rgba(9,7,17,.55))}#app.interface-clean #eq,#app.interface-clean #rhythm-tools,#app.interface-clean .composer-top,#app.interface-clean #music-tools,#app.interface-clean #narrative-note,#app.interface-clean #audio-note,#app.interface-clean #return-retry{display:none!important}#app.interface-clean #f{max-width:560px;padding:5px 7px;gap:7px;border-radius:18px;background:rgba(15,12,23,.65);box-shadow:0 8px 26px #0003;opacity:.72;transition:opacity .2s,background .2s,box-shadow .2s}#app.interface-clean #f:hover,#app.interface-clean #f:focus-within{opacity:1;background:rgba(20,15,30,.94);box-shadow:0 10px 32px #0006}#app.interface-clean #f button{width:36px;height:36px;border-radius:13px}#app.interface-clean #f input{font-size:12px;padding:8px 4px}#app.interface-clean #mic{box-shadow:0 0 0 0 rgba(var(--accrgb),.2)}#app.interface-clean[data-state="listening"] #mic{box-shadow:0 0 0 5px rgba(var(--accrgb),.16)}
+#app.interface-clean #log{display:none!important}#app.interface-clean #stage{background:radial-gradient(ellipse at 50% 50%,rgba(var(--accrgb),.08),transparent 55%)}#app.interface-clean .pn{opacity:0;pointer-events:none}#app.interface-clean #circuit-scenery{opacity:.19}#app.interface-clean #circuit-scenery{opacity:.24}#app.interface-clean footer{padding:0 24px 16px;background:linear-gradient(transparent,rgba(9,7,17,.55))}#app.interface-clean #eq,#app.interface-clean #rhythm-tools,#app.interface-clean .composer-top,#app.interface-clean #music-tools,#app.interface-clean #narrative-note,#app.interface-clean #audio-note,#app.interface-clean #return-retry{display:none!important}#app.interface-clean #f{max-width:560px;padding:5px 7px;gap:7px;border-radius:18px;background:rgba(15,12,23,.65);box-shadow:0 8px 26px #0003;opacity:.72;transition:opacity .2s,background .2s,box-shadow .2s}#app.interface-clean #f:hover,#app.interface-clean #f:focus-within{opacity:1;background:rgba(20,15,30,.94);box-shadow:0 10px 32px #0006}#app.interface-clean #f button{width:36px;height:36px;border-radius:13px}#app.interface-clean #f input{font-size:12px;padding:8px 4px}#app.interface-clean #mic{box-shadow:0 0 0 0 rgba(var(--accrgb),.2)}#app.interface-clean[data-state="listening"] #mic{box-shadow:0 0 0 5px rgba(var(--accrgb),.16)}
 @media(max-width:700px){.mini-control{padding:7px 8px}.mini-control span{display:none}.hr{gap:6px}#app.interface-clean footer{padding:0 12px 12px}#app.interface-clean #f{max-width:90vw}}</style>
 </head>
 <body>
@@ -2513,7 +2525,7 @@ def _dialogue_response(raw, character):
 @app.get("/api/version")
 def version():
     canon = _tifon_canon_status() if _tifon_canon_status else {"available": False}
-    return jsonify(build="tifon-memory-v28.0-20261203", tifon_canon=canon)
+    return jsonify(build="tifon-memory-v28.1-20261203", tifon_canon=canon)
 
 def _scene_text(value):
     return str(value or "").casefold().translate(str.maketrans("áéíóúüñ", "aeiouun"))
@@ -2868,7 +2880,7 @@ def _chat_failure(failures, request_id):
     summary = _failure_summary(failures)
     if summary:
         text += " Detalle: " + summary + "."
-    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v28.0-20261203", retryable=any(f['retryable'] for f in failures)), 503
+    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v28.1-20261203", retryable=any(f['retryable'] for f in failures)), 503
 
 
 @app.post("/api/chat")
@@ -2916,7 +2928,7 @@ def chat():
         silent.update(brain='Escena local', model=None, requested_brain='OpenRouter' if preference == 'openrouter' else 'Gemini',
                       preferred_brain='OpenRouter' if preference == 'openrouter' else 'Gemini', routing_attempts=[],
                       chat_mode=chat_mode or ('role' if preference == 'openrouter' else 'normal'),
-                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v28.0-20261203')
+                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v28.1-20261203')
         return jsonify(silent)
     history = _clean_history(npc_scene['turns'], limit=12) if npc_scene else _knowledge_context(data, character, message)
     candidate_memory = data.get("memory")
@@ -3084,7 +3096,7 @@ def chat():
             response["routing_attempts"] = failures
             response["preferred_brain"] = enabled[0][0]
             response["request_id"] = request_id
-            response["build"] = "tifon-memory-v28.0-20261203"
+            response["build"] = "tifon-memory-v28.1-20261203"
             return jsonify(response)
         except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, RuntimeError) as error:
             detail = _failure_detail(name, error)
