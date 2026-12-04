@@ -34,7 +34,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v27.7-20261203">
+<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v28.0-20261203">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -251,7 +251,10 @@ button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}
 
 #app[data-char="dracona"] #avimg{animation:none!important;transform:none!important}
 #app[data-char="dracona"] #av{animation:none!important;transform:none!important}
-</style></head>
+/* Luna v28 — vista de núcleo despejada y controles de voz opcionales */
+.hr{gap:10px}.mini-control{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--edge);border-radius:12px;background:rgba(25,19,35,.7);color:var(--mu);font:inherit;font-size:10px;cursor:pointer}.mini-control[aria-pressed="true"]{color:#f5e8c8;border-color:rgba(var(--accrgb),.55);background:rgba(var(--accrgb),.14);box-shadow:0 0 18px rgba(var(--accrgb),.1)}
+#app.interface-clean #log{display:none!important}#app.interface-clean #stage{background:radial-gradient(ellipse at 50% 48%,rgba(var(--accrgb),.055),transparent 52%)}#app.interface-clean .pn{opacity:.25;transform:scale(.88);transition:opacity .35s,transform .35s}#app.interface-clean .pn:hover{opacity:.8;transform:scale(1)}#app.interface-clean #circuit-scenery{opacity:.24}#app.interface-clean footer{padding:0 24px 16px;background:linear-gradient(transparent,rgba(9,7,17,.55))}#app.interface-clean #eq,#app.interface-clean #rhythm-tools,#app.interface-clean .composer-top,#app.interface-clean #music-tools,#app.interface-clean #narrative-note,#app.interface-clean #audio-note,#app.interface-clean #return-retry{display:none!important}#app.interface-clean #f{max-width:560px;padding:5px 7px;gap:7px;border-radius:18px;background:rgba(15,12,23,.65);box-shadow:0 8px 26px #0003;opacity:.72;transition:opacity .2s,background .2s,box-shadow .2s}#app.interface-clean #f:hover,#app.interface-clean #f:focus-within{opacity:1;background:rgba(20,15,30,.94);box-shadow:0 10px 32px #0006}#app.interface-clean #f button{width:36px;height:36px;border-radius:13px}#app.interface-clean #f input{font-size:12px;padding:8px 4px}#app.interface-clean #mic{box-shadow:0 0 0 0 rgba(var(--accrgb),.2)}#app.interface-clean[data-state="listening"] #mic{box-shadow:0 0 0 5px rgba(var(--accrgb),.16)}
+@media(max-width:700px){.mini-control{padding:7px 8px}.mini-control span{display:none}.hr{gap:6px}#app.interface-clean footer{padding:0 12px 12px}#app.interface-clean #f{max-width:90vw}}</style></head>
 <body>
 <div id="app" data-mode="core"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <filter id="live-holo" x="-15%" y="-10%" width="130%" height="120%" color-interpolation-filters="sRGB">
@@ -266,7 +269,7 @@ button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}
 <header>
  <div class="brand">Luna AI<small>COMPAÑÍA CELESTIAL</small></div>
  <div class="tog" role="group" aria-label="Modo"><button data-m="core" aria-pressed="true">Núcleo</button><button data-m="avatar" id="mav" aria-pressed="false">Draconia</button></div>
- <div class="hr"><button id="pal" aria-label="Cambiar color del núcleo" title="Cambiar color del núcleo">◐</button><div class="pill" id="st" data-s="idle"><i></i><b style="font-weight:400" id="stt">Lista</b></div></div>
+ <div class="hr"><button id="pal" aria-label="Cambiar color del núcleo" title="Cambiar color del núcleo">◐</button><button type="button" id="clean-toggle" class="mini-control" aria-pressed="false" title="Ocultar conversación">◉ <span>Vista limpia</span></button><button type="button" id="wake-toggle" class="mini-control" aria-pressed="false" title="Activar escucha por Hey Luna">⌁ <span>Hey Luna</span></button><div class="pill" id="st" data-s="idle"><i></i><b style="font-weight:400" id="stt">Lista</b></div></div>
 </header>
 <main id="stage">
  <svg id="circuit-scenery" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
@@ -476,8 +479,18 @@ resize();requestAnimationFrame(loop);
 if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
 const pendingFollowups=new Map();
 const LBL={idle:'Lista',listening:'Escuchando',thinking:'Pensando',speaking:'Hablando'};
-function setState(s){state=s;window.lunaMotion?.state(s);$('#st').dataset.s=s;$('#stt').textContent=s==='idle'&&pendingFollowups.has(cur)?'Continuando…':LBL[s]}
-function setMode(m){mode=m;modeT=performance.now();if(m==='core'){if(state==='listening')setState('idle');showSelectedOutfit()}if(m==='avatar'){const v=$('#av');v.classList.remove('rev');void v.offsetWidth;v.classList.add('rev');if($('#q').value.trim()&&state==='idle')setState('listening')}app.dataset.mode=m;document.querySelectorAll('.tog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
+function setState(s){state=s;window.lunaMotion?.state(s);$('#st').dataset.s=s;$('#stt').textContent=s==='idle'&&pendingFollowups.has(cur)?'Continuando…':(s==='idle'&&wakeEnabled?'Hey Luna activo':LBL[s])}
+function setMode(m){mode=m;modeT=performance.now();if(m==='core'){if(state==='listening'&&!wakeEnabled)setState('idle');showSelectedOutfit()}if(m==='avatar'){const v=$('#av');v.classList.remove('rev');void v.offsetWidth;v.classList.add('rev');if($('#q').value.trim()&&state==='idle')setState('listening')}app.dataset.mode=m;document.querySelectorAll('.tog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
+const cleanBtn=$('#clean-toggle'),wakeBtn=$('#wake-toggle');
+function setCleanView(on){app.classList.toggle('interface-clean',on);cleanBtn.setAttribute('aria-pressed',String(on));cleanBtn.title=on?'Mostrar conversación':'Ocultar conversación';try{localStorage.setItem('luna.clean-view.v1',on?'1':'0')}catch{}}
+setCleanView(localStorage.getItem('luna.clean-view.v1')==='1');cleanBtn.onclick=()=>setCleanView(!app.classList.contains('interface-clean'));
+let wakeEnabled=false,wakeRecognizer=null,wakeAwaiting=false,wakeRestartTimer=0;
+function wakeLabel(text){$('#stt').textContent=text}
+function stopWake(){wakeEnabled=false;wakeAwaiting=false;clearTimeout(wakeRestartTimer);const r=wakeRecognizer;wakeRecognizer=null;try{r?.stop()}catch{}wakeBtn.setAttribute('aria-pressed','false');wakeBtn.title='Activar escucha por Hey Luna';wakeLabel(state==='idle'?'Lista':LBL[state]);if(state==='listening'&&!speechRecognizer)setState('idle')}
+function startWake(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){wakeLabel('Micrófono no disponible');wakeBtn.setAttribute('aria-pressed','false');return}const r=new SR();r.lang='es-ES';r.continuous=true;r.interimResults=false;r.maxAlternatives=1;wakeRecognizer=r;wakeEnabled=true;wakeBtn.setAttribute('aria-pressed','true');wakeBtn.title='Escucha activa mientras esta pestaña siga abierta; pulsa para apagarla';wakeLabel('Hey Luna activo');try{r.start()}catch{wakeLabel('Iniciando escucha…')}
+r.onresult=e=>{if(!wakeEnabled||busy.has(cur)||state==='speaking'||state==='thinking')return;for(let i=e.resultIndex;i<e.results.length;i++){if(!e.results[i].isFinal)continue;const raw=(e.results[i][0]?.transcript||'').trim();if(!raw)continue;const norm=raw.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const m=norm.match(/(?:hey|ey|oye\s+hey)[\s,]+luna\b/);if(m){const command=raw.slice(m.index+m[0].length).replace(/^[\s,.:;¡!¿?]+/,'').trim();if(command){wakeAwaiting=false;wakeLabel('Te escuché');setTimeout(()=>{if(wakeEnabled&&!busy.has(cur))ask(command)},100)}else{wakeAwaiting=true;wakeLabel('Te escucho…');setState('listening')}return}if(wakeAwaiting){wakeAwaiting=false;wakeLabel('Te escuché');setTimeout(()=>{if(wakeEnabled&&!busy.has(cur))ask(raw)},100);return}}};
+r.onerror=e=>{if(!wakeEnabled)return;if(['no-speech','aborted'].includes(e.error))return;if(e.error==='not-allowed'){wakeLabel('Permite el micrófono en Chrome');wakeEnabled=false;wakeBtn.setAttribute('aria-pressed','false');return}wakeLabel('Escucha interrumpida')};r.onend=()=>{if(wakeEnabled&&wakeRecognizer===r){wakeRestartTimer=setTimeout(()=>{if(wakeEnabled&&wakeRecognizer===r)try{r.start()}catch{}},450)}}}
+wakeBtn.onclick=()=>{if(wakeEnabled)stopWake();else{if(speechRecognizer)stopMicCapture();startWake()}};
 $('#hr').oninput=e=>{const h=e.target.value/100;app.style.setProperty('--h',h);document.querySelector('#live-holo feFuncA').setAttribute('slope',String(.55*h))};
 $('#pal').onclick=()=>{
   pal=pal?0:1;
@@ -1083,11 +1096,44 @@ $('#f').onsubmit=e=>{
  $('#q').value='';
  ask(q);
 };
-$('#mic').onclick=async()=>{const b=$('#mic');
- if(mic){mic.s.getTracks().forEach(t=>t.stop());mic=null;b.setAttribute('aria-pressed','false');setState('idle');return}
- try{const s=await navigator.mediaDevices.getUserMedia({audio:true}),ac=new AudioContext(),an=ac.createAnalyser();an.fftSize=128;ac.createMediaStreamSource(s).connect(an);
-  mic={s,an,d:new Uint8Array(an.frequencyBinCount)};b.setAttribute('aria-pressed','true');setState('listening')}
- catch(e){add('luna','No tengo permiso para usar el micrófono.')}};
+let speechRecognizer=null,micBaseText='';
+function stopMicCapture(){
+ const recognizer=speechRecognizer;speechRecognizer=null;
+ try{recognizer?.stop()}catch{}
+ if(mic){mic.s.getTracks().forEach(t=>t.stop());try{mic.ac?.close()}catch{}mic=null;}
+ const button=$('#mic');button.setAttribute('aria-pressed','false');if(state==='listening')setState('idle');
+}
+$('#mic').onclick=async()=>{
+ if(wakeEnabled)stopWake();
+ const button=$('#mic');
+ if(mic||speechRecognizer){stopMicCapture();return;}
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){add('luna','Este navegador no ofrece transcripción por voz. Abre Luna en Chrome actualizado y vuelve a permitir el micrófono.');return;}
+ if(!navigator.mediaDevices?.getUserMedia){add('luna','El navegador no puede acceder al micrófono en esta página. Ábrela desde la dirección segura de Render.');return;}
+ const recognizer=new SpeechRecognition();recognizer.lang='es-ES';recognizer.continuous=true;recognizer.interimResults=true;recognizer.maxAlternatives=1;
+ speechRecognizer=recognizer;micBaseText=$('#q').value.trim();let finalText='';
+ recognizer.onresult=(event)=>{
+  let interim='';
+  for(let i=event.resultIndex;i<event.results.length;i++){
+   const part=event.results[i][0]?.transcript||'';
+   if(event.results[i].isFinal)finalText+=(finalText?' ':'')+part.trim();else interim+=part;
+  }
+  const spoken=(finalText+' '+interim).trim();$('#q').value=([micBaseText,spoken].filter(Boolean).join(' ')).slice(0,4000);$('#q').dispatchEvent(new Event('input',{bubbles:true}));
+ };
+ recognizer.onerror=(event)=>{
+  if(['no-speech','aborted'].includes(event.error))return;
+  const message=event.error==='not-allowed'?'Chrome bloqueó el micrófono. Pulsa el candado junto a la dirección de Luna, permite el micrófono y recarga.':event.error==='network'?'La transcripción por voz necesita conexión a internet. Revisa la conexión y vuelve a intentarlo.':'No se pudo transcribir la voz ('+event.error+'). Revisa el permiso del micrófono en Chrome.';
+  stopMicCapture();add('luna',message);
+ };
+ recognizer.onend=()=>{if(speechRecognizer===recognizer&&mic)setTimeout(()=>{if(speechRecognizer===recognizer&&mic)try{recognizer.start()}catch{}},250);};
+ try{
+  recognizer.start();
+  const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  if(speechRecognizer!==recognizer){stream.getTracks().forEach(t=>t.stop());return;}
+  const audioContext=new AudioContext(),analyser=audioContext.createAnalyser();analyser.fftSize=128;audioContext.createMediaStreamSource(stream).connect(analyser);
+  mic={s:stream,ac:audioContext,an:analyser,d:new Uint8Array(analyser.frequencyBinCount)};button.setAttribute('aria-pressed','true');setState('listening');
+ }catch(error){stopMicCapture();add('luna',error.name==='NotAllowedError'?'Chrome bloqueó el micrófono. Pulsa el candado junto a la dirección de Luna, permite el micrófono y recarga.':'No pude iniciar el micrófono. Revisa que Chrome tenga permiso y vuelve a intentarlo.');}
+};
 const CH={dracona:{name:'Draconia',t:['#4ef2a0','#0e7a3e'],gl:'61,220,132',ui:['#e0b84a','#1a9850','224,184,74'],pal:['#3ddc84','#1a9850','#116b36','#8fe3a3'],pm:0,core:[[217,179,108],[61,220,132]],exp:[5.2,1,'double'],persona:"Eres Draconia, apodada Nia, una mujer adulta tsundere. Voz coloquial, orgullosa, rápida y algo mandona; cariño que se te escapa a pesar de querer disimularlo. En conversación personal no eres una asistente complaciente. Si algo te da vergüenza, reaccionas antes de explicarlo: una exclamación o pregunta cortada, una pulla breve como tonto o idiota cuando encaje, y una respuesta con orgullo. No expliques serenamente que valoras el esfuerzo del usuario ni remates cada protesta aceptando lo que pide. Puedes mantener una negativa, cambiar de tema o proponer algo cotidiano. La confianza se construye por la conversación compartida; insistir no equivale a permiso. A veces se te escapa que quieres compañía o conservar un regalo, y enseguida buscas un pretexto concreto. El afecto no desaparece bajo el sarcasmo: no respondas a un hola con hostilidad o interrogatorios. No amenaces, no insultes de forma hiriente ni rechaces todo. Ante tristeza real, baja el tono. Habla como en una conversación actual: evita audaz, osadía, qué gesto tan serio, procesar emociones y fórmulas solemnes. No conviertas el tono en repetir un apodo o una frase fija. Las situaciones románticas inesperadas te descolocan más que un saludo; admite un titubeo breve, no tartamudeo continuo. Solo diálogo, sin narrador ni asteriscos. En tareas prácticas sé clara. Mantén tu voz en todo el intercambio; el historial puede tener un tono anterior que no debes imitar.",p:[
   '/static/characters/dracona_uniforme_corbata_floja.png',
   '/static/characters/dracona_uniforme_marinero.png',
@@ -1479,7 +1525,10 @@ VOICES_PAGE = r"""
 header{box-shadow:0 1px 14px rgba(var(--accrgb),.1)}
 #app[data-mode=core] #core,#app[data-mode=core] #core2{filter:brightness(1.12) saturate(1.08)}
 
-</style>
+/* Luna v28 — vista de núcleo despejada y controles de voz opcionales */
+.hr{gap:10px}.mini-control{display:flex;align-items:center;gap:6px;padding:8px 10px;border:1px solid var(--edge);border-radius:12px;background:rgba(25,19,35,.7);color:var(--mu);font:inherit;font-size:10px;cursor:pointer}.mini-control[aria-pressed="true"]{color:#f5e8c8;border-color:rgba(var(--accrgb),.55);background:rgba(var(--accrgb),.14);box-shadow:0 0 18px rgba(var(--accrgb),.1)}
+#app.interface-clean #log{display:none!important}#app.interface-clean #stage{background:radial-gradient(ellipse at 50% 48%,rgba(var(--accrgb),.055),transparent 52%)}#app.interface-clean .pn{opacity:.25;transform:scale(.88);transition:opacity .35s,transform .35s}#app.interface-clean .pn:hover{opacity:.8;transform:scale(1)}#app.interface-clean #circuit-scenery{opacity:.24}#app.interface-clean footer{padding:0 24px 16px;background:linear-gradient(transparent,rgba(9,7,17,.55))}#app.interface-clean #eq,#app.interface-clean #rhythm-tools,#app.interface-clean .composer-top,#app.interface-clean #music-tools,#app.interface-clean #narrative-note,#app.interface-clean #audio-note,#app.interface-clean #return-retry{display:none!important}#app.interface-clean #f{max-width:560px;padding:5px 7px;gap:7px;border-radius:18px;background:rgba(15,12,23,.65);box-shadow:0 8px 26px #0003;opacity:.72;transition:opacity .2s,background .2s,box-shadow .2s}#app.interface-clean #f:hover,#app.interface-clean #f:focus-within{opacity:1;background:rgba(20,15,30,.94);box-shadow:0 10px 32px #0006}#app.interface-clean #f button{width:36px;height:36px;border-radius:13px}#app.interface-clean #f input{font-size:12px;padding:8px 4px}#app.interface-clean #mic{box-shadow:0 0 0 0 rgba(var(--accrgb),.2)}#app.interface-clean[data-state="listening"] #mic{box-shadow:0 0 0 5px rgba(var(--accrgb),.16)}
+@media(max-width:700px){.mini-control{padding:7px 8px}.mini-control span{display:none}.hr{gap:6px}#app.interface-clean footer{padding:0 12px 12px}#app.interface-clean #f{max-width:90vw}}</style>
 </head>
 <body>
 <h1>☾ Probar voces de Luna</h1>
@@ -2464,7 +2513,7 @@ def _dialogue_response(raw, character):
 @app.get("/api/version")
 def version():
     canon = _tifon_canon_status() if _tifon_canon_status else {"available": False}
-    return jsonify(build="tifon-memory-v27.7-20261203", tifon_canon=canon)
+    return jsonify(build="tifon-memory-v28.0-20261203", tifon_canon=canon)
 
 def _scene_text(value):
     return str(value or "").casefold().translate(str.maketrans("áéíóúüñ", "aeiouun"))
@@ -2819,7 +2868,7 @@ def _chat_failure(failures, request_id):
     summary = _failure_summary(failures)
     if summary:
         text += " Detalle: " + summary + "."
-    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v27.7-20261203", retryable=any(f['retryable'] for f in failures)), 503
+    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v28.0-20261203", retryable=any(f['retryable'] for f in failures)), 503
 
 
 @app.post("/api/chat")
@@ -2867,7 +2916,7 @@ def chat():
         silent.update(brain='Escena local', model=None, requested_brain='OpenRouter' if preference == 'openrouter' else 'Gemini',
                       preferred_brain='OpenRouter' if preference == 'openrouter' else 'Gemini', routing_attempts=[],
                       chat_mode=chat_mode or ('role' if preference == 'openrouter' else 'normal'),
-                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v27.7-20261203')
+                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v28.0-20261203')
         return jsonify(silent)
     history = _clean_history(npc_scene['turns'], limit=12) if npc_scene else _knowledge_context(data, character, message)
     candidate_memory = data.get("memory")
@@ -3035,7 +3084,7 @@ def chat():
             response["routing_attempts"] = failures
             response["preferred_brain"] = enabled[0][0]
             response["request_id"] = request_id
-            response["build"] = "tifon-memory-v27.7-20261203"
+            response["build"] = "tifon-memory-v28.0-20261203"
             return jsonify(response)
         except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, RuntimeError) as error:
             detail = _failure_detail(name, error)
@@ -3176,5 +3225,6 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=int(os.environ.get("PORT", "5000"))
     )
+
 
 
