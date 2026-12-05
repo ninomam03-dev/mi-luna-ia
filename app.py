@@ -315,7 +315,7 @@ button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}
 #app[data-mode="avatar"] #stage{background:radial-gradient(ellipse at 33% 42%,rgba(61,220,132,.09),transparent 43%),radial-gradient(ellipse at 40% 25%,rgba(224,184,74,.08),transparent 48%),#0d0a14!important}
 #app[data-mode="avatar"] #core,#app[data-mode="avatar"] #core2{display:block!important}
 #app[data-mode="avatar"] #avimg{filter:drop-shadow(0 0 14px rgba(var(--gl,61,220,132),.2))!important;opacity:1!important}
-</style></head>
+</style><link rel="stylesheet" href="/static/conversation/luna-redesign.css?v=29"></head>
 <body>
 <div id="app" data-mode="core"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <filter id="live-holo" x="-15%" y="-10%" width="130%" height="120%" color-interpolation-filters="sRGB">
@@ -1565,6 +1565,7 @@ $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('
  addEventListener('beforeunload',()=>{if(musicStream)musicStream.getTracks().forEach(track=>track.stop())});
 </script>
 <script src="/static/conversation/dracona-motion.js?v=27.3-mouth-music-20261202"></script>
+<script src="/static/conversation/luna-redesign.js?v=29"></script>
 </body></html>
 
 """
