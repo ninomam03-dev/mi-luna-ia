@@ -260,62 +260,31 @@ button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}
 #app.interface-clean #core-style{border-color:rgba(var(--accrgb),.26)}#app.interface-clean #f{max-width:450px;opacity:.48}#app.interface-clean #f:focus-within,#app.interface-clean #f:hover{opacity:.94}
 @media(max-width:760px){#app.interface-clean #core-status{top:calc(50% + min(31vh,27vw) + 24px);font-size:10px;min-width:220px}#app.interface-clean .mini-control span{display:none}}
 
-/* v28.3: panel de personaje y conversación inspirados en la referencia */
-#app[data-mode="avatar"] #core-style{display:none}#app[data-mode="avatar"]:not(.interface-clean) #stage{background:radial-gradient(ellipse at 31% 45%,rgba(var(--accrgb),.13),transparent 49%),linear-gradient(90deg,rgba(14,10,22,.18) 0 67%,rgba(12,9,20,.94) 67% 100%)}
-#app[data-mode="avatar"]:not(.interface-clean) #circuit-scenery{opacity:.14}
-#app[data-mode="avatar"]:not(.interface-clean) .pn{display:none}
-#app[data-mode="avatar"]:not(.interface-clean) #av{left:33%;bottom:2%;height:91%;max-width:58vw;filter:drop-shadow(0 0 38px rgba(var(--accrgb),.17))}
-#app[data-mode="avatar"]:not(.interface-clean) #chars{top:16px;left:33%;transform:translateX(-50%);z-index:5}
-#app[data-mode="avatar"]:not(.interface-clean) #wardrobe{left:24px;top:13%;bottom:auto;z-index:8;width:260px}
-#app[data-mode="avatar"]:not(.interface-clean) #wardrobe summary{width:100%;min-height:62px;padding:12px 16px;background:rgba(28,22,39,.88);border-radius:18px;border-color:rgba(var(--accrgb),.24)}
-#app[data-mode="avatar"]:not(.interface-clean) #wardrobe .preview-panel{top:calc(100% + 12px);bottom:auto;left:0}
-#app[data-mode="avatar"]:not(.interface-clean) #holo{left:24px;top:calc(13% + 82px);bottom:auto;translate:0 0;width:260px;justify-content:flex-start;gap:14px;padding:17px 16px;font-size:11px;background:rgba(28,22,39,.88);border-radius:18px;border-color:rgba(var(--accrgb),.24)}
-#app[data-mode="avatar"]:not(.interface-clean) #holo input{margin-left:auto;width:104px;height:4px}
-#app[data-mode="avatar"]:not(.interface-clean) #poses{left:24px;bottom:4%;z-index:5}
-#app[data-mode="avatar"]:not(.interface-clean) #log{display:flex!important;position:absolute;z-index:4;right:0;top:0;bottom:0;width:33%;max-height:none;box-sizing:border-box;padding:116px 22px 24px;gap:16px;border-left:1px solid rgba(225,204,166,.14);background:linear-gradient(180deg,rgba(20,15,29,.97),rgba(17,12,24,.9));mask-image:none;scrollbar-color:#75628455 transparent}
-#app[data-mode="avatar"]:not(.interface-clean) #log:before{content:'◉   Draconia\A      Compañera de rol';white-space:pre;position:absolute;top:28px;left:26px;right:22px;height:72px;border-bottom:1px solid rgba(225,204,166,.13);color:#f0e7da;font-size:20px;line-height:1.45;padding-left:54px;padding-top:2px;background:radial-gradient(circle at 21px 28px,rgba(224,184,74,.26) 0 20px,transparent 21px);text-shadow:0 0 18px rgba(var(--accrgb),.18)}
-#app[data-mode="avatar"][data-char="rem"]:not(.interface-clean) #log:before{content:'◉   Aurora\A      Compañera de rol'}#app[data-mode="avatar"][data-char="luna"]:not(.interface-clean) #log:before{content:'◉   Luna\A      Compañera de rol'}
-#app[data-mode="avatar"]:not(.interface-clean) .m{font-size:13px;line-height:1.65;padding:15px 17px;border-radius:19px 19px 19px 5px;background:rgba(35,27,46,.88)}
-#app[data-mode="avatar"]:not(.interface-clean) .m.yo{align-self:flex-end;background:linear-gradient(135deg,rgba(var(--accrgb),.25),rgba(var(--accrgb),.13));border:1px solid rgba(var(--accrgb),.3);border-radius:19px 19px 5px 19px}
-#app[data-mode="avatar"]:not(.interface-clean) .m.npc{max-width:96%}
-#app[data-mode="avatar"]:not(.interface-clean) footer{padding:0 5% 20px;background:linear-gradient(transparent,rgba(13,9,20,.28));z-index:9}
-#app[data-mode="avatar"]:not(.interface-clean) #eq,#app[data-mode="avatar"]:not(.interface-clean) #rhythm-tools,#app[data-mode="avatar"]:not(.interface-clean) .composer-top,#app[data-mode="avatar"]:not(.interface-clean) #narrative-note,#app[data-mode="avatar"]:not(.interface-clean) #audio-note,#app[data-mode="avatar"]:not(.interface-clean) #return-retry{display:none!important}
-#app[data-mode="avatar"]:not(.interface-clean) #f{width:100%;max-width:none;min-height:72px;padding:8px 12px 8px 16px;border-radius:24px;background:rgba(30,23,41,.94)}
-#app[data-mode="avatar"]:not(.interface-clean) #f input{font-size:15px;padding:12px 210px 12px 8px}
-#app[data-mode="avatar"]:not(.interface-clean) #music-tools{position:absolute;right:calc(5% + 82px);bottom:36px;z-index:12;width:auto;max-width:none!important;margin:0!important;padding:0;background:transparent}
-#app[data-mode="avatar"]:not(.interface-clean) #music-note{display:none}
-#app[data-mode="avatar"]:not(.interface-clean) #music-tools button{min-height:42px;padding:9px 16px;border-radius:24px;background:rgba(28,22,39,.94);border-color:rgba(var(--accrgb),.3);font-size:12px}
-#app[data-mode="avatar"]:not(.interface-clean) #music-tools #music-stop{background:rgba(100,30,48,.9)}
-@media(max-width:1000px){#app[data-mode="avatar"]:not(.interface-clean) #av{left:36%;height:80%;bottom:7%;max-width:57vw}#app[data-mode="avatar"]:not(.interface-clean) #wardrobe,#app[data-mode="avatar"]:not(.interface-clean) #holo{left:14px;width:220px}#app[data-mode="avatar"]:not(.interface-clean) #log{width:36%;padding-left:16px;padding-right:16px}#app[data-mode="avatar"]:not(.interface-clean) footer{padding-left:3%;padding-right:3%}#app[data-mode="avatar"]:not(.interface-clean) #music-tools{right:calc(3% + 76px);bottom:32px}}
-@media(max-width:700px){#app[data-mode="avatar"]:not(.interface-clean) #stage{background:radial-gradient(ellipse at 48% 35%,rgba(var(--accrgb),.1),transparent 54%),rgba(12,9,20,.72)}#app[data-mode="avatar"]:not(.interface-clean) #av{left:50%;height:52%;bottom:44%;max-width:80vw}#app[data-mode="avatar"]:not(.interface-clean) #chars{top:8px;left:50%}#app[data-mode="avatar"]:not(.interface-clean) #wardrobe{top:70px;left:12px;width:190px}#app[data-mode="avatar"]:not(.interface-clean) #wardrobe summary{min-height:46px;padding:8px 10px}#app[data-mode="avatar"]:not(.interface-clean) #holo{top:126px;left:12px;width:190px;padding:11px 10px}#app[data-mode="avatar"]:not(.interface-clean) #holo input{width:70px}#app[data-mode="avatar"]:not(.interface-clean) #log{top:auto;left:10px;right:10px;bottom:12%;width:auto;height:31%;max-height:31%;padding:64px 12px 10px;border:1px solid rgba(225,204,166,.14);border-radius:18px;background:rgba(17,12,24,.84)}#app[data-mode="avatar"]:not(.interface-clean) #log:before{top:10px;left:14px;height:46px;font-size:13px;padding-left:40px;background:radial-gradient(circle at 18px 18px,rgba(224,184,74,.24) 0 15px,transparent 16px)}#app[data-mode="avatar"]:not(.interface-clean) .m{font-size:11px;padding:9px 11px}#app[data-mode="avatar"]:not(.interface-clean) footer{padding:0 10px 10px}#app[data-mode="avatar"]:not(.interface-clean) #f{min-height:54px;padding:5px 6px;border-radius:18px}#app[data-mode="avatar"]:not(.interface-clean) #f input{font-size:12px;padding:8px 94px 8px 5px}#app[data-mode="avatar"]:not(.interface-clean) #f button{width:38px;height:40px}#app[data-mode="avatar"]:not(.interface-clean) #music-tools{right:58px;bottom:17px}#app[data-mode="avatar"]:not(.interface-clean) #music-tools button{min-height:34px;padding:5px 8px;font-size:10px}#app[data-mode="avatar"]:not(.interface-clean) #poses{left:12px;bottom:2%;}}
 
-/* v28.4: eliminar la proyección antigua y aligerar el núcleo */
-#app[data-mode="avatar"] #avatar-orbits{display:block;position:absolute;left:50%;top:48%;width:min(52vw,700px);height:min(70vh,680px);transform:translate(-50%,-50%);pointer-events:none;z-index:1;opacity:.78}
-#avatar-orbits{display:none}#avatar-orbits i{position:absolute;left:50%;top:50%;width:100%;height:27%;border:1px solid rgba(224,184,74,.42);border-radius:50%;transform:translate(-50%,-50%) rotate(-18deg);box-shadow:0 0 14px rgba(224,184,74,.12);animation:orbit-slow 26s linear infinite}
-#avatar-orbits i:nth-child(2){width:90%;height:43%;border-color:rgba(61,220,132,.28);transform:translate(-50%,-50%) rotate(35deg);animation-duration:34s;animation-direction:reverse}
-#avatar-orbits i:nth-child(3){width:75%;height:67%;border-color:rgba(224,184,74,.22);transform:translate(-50%,-50%) rotate(-63deg);animation-duration:42s}
-@keyframes orbit-slow{to{rotate:360deg}}
-#app[data-mode="avatar"] #core,#app[data-mode="avatar"] #core2{display:none!important}
-#app[data-mode="avatar"] #av{z-index:2;filter:drop-shadow(0 8px 24px rgba(0,0,0,.2))}
-#app[data-mode="avatar"] #avimg{opacity:1!important;filter:drop-shadow(0 0 15px rgba(var(--gl,61,220,132),.24))!important}
-#app[data-mode="avatar"] #av:before,#app[data-mode="avatar"] #av:after,#app[data-mode="avatar"] #portrait:before,#app[data-mode="avatar"] #portrait:after,#app[data-mode="avatar"] #portrait .fog{display:none!important;visibility:hidden!important;filter:none!important}
-#app.interface-clean[data-mode="avatar"] #core-status,#app.interface-clean[data-mode="avatar"] #holo{display:none!important}
-#app[data-mode="avatar"]:not(.interface-clean) #avatar-orbits{left:33%;top:47%;opacity:.68}
-#app[data-mode="avatar"]:not(.interface-clean) #holo{top:calc(13% + 82px);bottom:auto;left:24px;translate:0 0;width:260px;justify-content:flex-start;padding:15px 16px;border-radius:16px;background:rgba(23,18,33,.76);border-color:rgba(224,184,74,.2);backdrop-filter:blur(16px)}
-#app[data-mode="avatar"]:not(.interface-clean) #av{height:88%;bottom:1%}
-#app.interface-clean[data-mode="core"] #core-status{top:calc(50% + min(34vh,26vw) + 24px)}
-#app.interface-clean[data-mode="core"] #f{max-width:390px;opacity:.42}
-#app[data-mode="core"] #core,#app[data-mode="core"] #core2{filter:none!important}
-@media(max-width:1000px){#app[data-mode="avatar"]:not(.interface-clean) #avatar-orbits{left:36%;width:55vw;height:60vh}}
-@media(max-width:700px){#app[data-mode="avatar"] #avatar-orbits{left:50%;top:33%;width:88vw;height:43vh}#app[data-mode="avatar"]:not(.interface-clean) #av{height:51%;bottom:44%}#app[data-mode="avatar"]:not(.interface-clean) #avatar-orbits{left:50%;top:32%;width:88vw;height:42vh}#app.interface-clean[data-mode="core"] #core-status{top:calc(50% + min(37vh,33vw) + 18px)}}
-
-/* Supresión final de adornos y filtros de la antigua proyección */
-#app #circuit-scenery{display:none!important}
-#app[data-mode="avatar"]{background:#0d0a14!important}
-#app[data-mode="avatar"] #stage{background:radial-gradient(ellipse at 33% 42%,rgba(61,220,132,.09),transparent 43%),radial-gradient(ellipse at 40% 25%,rgba(224,184,74,.08),transparent 48%),#0d0a14!important}
-#app[data-mode="avatar"] #core,#app[data-mode="avatar"] #core2{display:block!important}
-#app[data-mode="avatar"] #avimg{filter:drop-shadow(0 0 14px rgba(var(--gl,61,220,132),.2))!important;opacity:1!important}
-</style><link rel="stylesheet" href="/static/conversation/luna-redesign.css?v=29"></head>
+#core-style{display:none}/* v29c: interfaz antigua restaurada + mejoras solicitadas */
+#app[data-mode=avatar] #av,#av{bottom:15%;height:69%}
+@media(max-width:760px){#app[data-mode=avatar] #av{height:58%;bottom:26%}}
+/* holograma: transparencia real de la imagen (no solo brillo) */
+#app #av #avimg,#app[data-mode=avatar] #avimg{opacity:calc(1 - .68*var(--h)*var(--h))!important}
+/* panel de conversación más compacto */
+#log{width:clamp(270px,21vw,350px);max-height:34%;gap:9px;padding:12px 8px 6px 12px;right:28px}
+.m{font-size:12px;line-height:1.6;padding:11px 14px}
+/* ocultar / mostrar chat */
+#app.chat-hidden #log{display:none!important}
+#app.chat-hidden #f{max-width:520px;opacity:.8;padding:5px 7px;border-radius:18px}
+#app.chat-hidden #f:focus-within,#app.chat-hidden #f:hover{opacity:1}
+#app.chat-hidden #f button{width:38px;height:38px}
+/* circuitos animados con velocidad regulable */
+#app{--cmul:1}#app[data-circuit=normal]{--cmul:.5}
+.circuit-current{stroke-dasharray:18 260;opacity:.75;animation-duration:calc(24s*var(--cmul))!important}
+.circuit-rem .circuit-current{animation-duration:calc(32s*var(--cmul))!important}.circuit-luna .circuit-current{animation-duration:calc(20s*var(--cmul))!important}
+.circuit-dot{fill:var(--spark);opacity:.9;filter:drop-shadow(0 0 3px var(--spark))}
+#app[data-circuit=reduced] .circuit-current{animation:none!important;opacity:.22}#app[data-circuit=reduced] .circuit-dot{display:none}
+#circuit-pop{position:absolute;right:16px;top:62px;z-index:40;width:230px;padding:14px;border:1px solid var(--edge);border-radius:16px;background:rgba(20,15,32,.97);box-shadow:0 18px 50px #000a;font-size:12px}
+#circuit-pop[hidden]{display:none}#circuit-pop b{display:block;margin-bottom:4px}#circuit-pop small{color:var(--mu);display:block;margin-bottom:10px}
+#circuit-pop label{display:flex;gap:9px;align-items:center;padding:8px 10px;border:1px solid transparent;border-radius:10px;cursor:pointer}
+#circuit-pop label:has(input:checked){border-color:rgba(var(--accrgb),.5);background:rgba(var(--accrgb),.14)}
+</style></head>
 <body>
 <div id="app" data-mode="core"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
 <filter id="live-holo" x="-15%" y="-10%" width="130%" height="120%" color-interpolation-filters="sRGB">
@@ -442,7 +411,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelect
 document.addEventListener('click',e=>document.querySelectorAll('#scene-tools[open],#wardrobe[open]').forEach(p=>{if(!p.contains(e.target))p.open=false}));
 document.querySelectorAll('#scene-tools,#wardrobe').forEach(p=>p.addEventListener('toggle',()=>{if(p.open){document.querySelectorAll('#scene-tools,#wardrobe').forEach(other=>{if(other!==p)other.open=false})}}));
 
-let W=0,H=0,D=1,state='idle',level=0,mic=null,last=0,dt=.016,mode='core',mf=0,modeT=0;
+let W=0,H=0,D=1,state='idle',level=0,clevel=0,mic=null,last=0,dt=.016,mode='core',mf=0,modeT=0;
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function dragonPts(n){const P=[];for(let i=0;i<n;i++){const u=i/(n-1),ang=u*10.5,r=.9*(1-.5*u*u);P.push([Math.sin(ang)*r,(u-.5)*1.7,Math.cos(ang)*r*.6])}return P}
 const DRAG=dragonPts(70);
@@ -483,9 +452,7 @@ function drawCleanCore(t){
 }
 function drawCore(t){
  g.clearRect(0,0,W,H);
- if(mode==='avatar'){g2.clearRect(0,0,W,H);return;}
- drawCleanCore(t);g2.clearRect(0,0,W,H);return;
- const cx=W/2,av=mode==='avatar',clean=app.classList.contains('interface-clean')&&mode==='core',Rk=Math.min(W*(clean?.15:.17),H*(clean?.24:.27)),Ra=Math.min(W*.15,H*.2),R=Rk+(Ra-Rk)*mf,cy=H*(clean?.5:.45-.05*mf),py=cy+R*1.55+(H*.86-(H*.4+Ra*1.55))*mf,act=1+level*.9+(state==='thinking'?.4:0);
+ const cx=W/2,av=mode==='avatar',clean=app.classList.contains('interface-clean')&&mode==='core',Rk=Math.min(W*(clean?.15:.17),H*(clean?.24:.27)),Ra=Math.min(W*.15,H*.2),R=Rk+(Ra-Rk)*mf,cy=H*(clean?.5:.45-.05*mf),py=cy+R*1.55+(H*.86-(H*.4+Ra*1.55))*mf,act=1+clevel*.9+(state==='thinking'?.4:0);
  let gr=g.createRadialGradient(cx,cy,0,cx,cy,R*2.6);gr.addColorStop(0,'rgba('+ACC+','+(.26*act)+')');gr.addColorStop(1,'rgba('+ACC+',0)');g.fillStyle=gr;g.fillRect(0,0,W,H);
  if(!clean){
  gr=g.createLinearGradient(0,py,0,cy-R);gr.addColorStop(0,'rgba('+ACC+',.24)');gr.addColorStop(1,'rgba('+ACC+',0)');g.fillStyle=gr;g.beginPath();g.moveTo(cx-R*1.25,py);g.lineTo(cx+R*1.25,py);g.lineTo(cx+R*.8,cy-R);g.lineTo(cx-R*.8,cy-R);g.fill();
@@ -538,7 +505,7 @@ function drawCore(t){
   }
   g.restore();
  }
- const gw=Rc*(.5+.12*beat+level*.14+.28*e);gr=g.createRadialGradient(cx,cy,0,cx,cy,gw);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.1,'rgba('+cm+',.85)');gr.addColorStop(.5,'rgba('+cm+',.3)');gr.addColorStop(1,'rgba('+cm+',0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,gw,0,6.283);g.fill();
+ const gw=Rc*(.5+.12*beat+clevel*.14+.28*e);gr=g.createRadialGradient(cx,cy,0,cx,cy,gw);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(.1,'rgba('+cm+',.85)');gr.addColorStop(.5,'rgba('+cm+',.3)');gr.addColorStop(1,'rgba('+cm+',0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,gw,0,6.283);g.fill();
  [[.25,1.85,cM],[-.35,2.1,cO]].forEach(([tl,k,col],i)=>{const sp=t*(.3+i*.12)*(i?-1:1)*(calm?.3:1);g.beginPath();
   for(let q=0;q<=90;q++){const th=q/90*6.283,p=proj([Math.cos(th)*k,0,Math.sin(th)*k],sp,tl,Rc,cx,cy);q?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1])}
   g.strokeStyle=col;g.globalAlpha=.35;g.lineWidth=1;g.stroke();
@@ -569,18 +536,18 @@ function drawPanels(t){pcs.forEach(p=>{const x=p.x,w=p.w,h=p.h;if(!w)return;x.cl
 function loop(ms){requestAnimationFrame(loop);if(document.hidden)return;const t=ms/1000;dt=Math.min(.05,t-last);last=t;
  let tg=state==='speaking'?.55+.35*Math.abs(Math.sin(t*9)*Math.sin(t*3.1)):state==='thinking'?.35+.1*Math.sin(t*6):state==='listening'?.2:.08;
  if(mic){mic.an.getByteFrequencyData(mic.d);tg=Math.min(1,mic.d.reduce((a,b)=>a+b,0)/mic.d.length/90)}
- level+=(tg-level)*Math.min(1,dt*8);pm+=(pal-pm)*Math.min(1,dt*3);mf+=((mode==='avatar'?1:0)-mf)*Math.min(1,dt*4);drawCore(t);drawPanels(t);app.style.setProperty('--lv',level.toFixed(3))}
+ level+=(tg-level)*Math.min(1,dt*8);{const ct=state==='speaking'?.55+.35*Math.abs(Math.sin(t*9)*Math.sin(t*3.1)):state==='thinking'?.35+.1*Math.sin(t*6):state==='listening'?.2:.08;clevel+=(ct-clevel)*Math.min(1,dt*8);}pm+=(pal-pm)*Math.min(1,dt*3);mf+=((mode==='avatar'?1:0)-mf)*Math.min(1,dt*4);drawCore(t);drawPanels(t);app.style.setProperty('--lv',level.toFixed(3))}
 $('#core-wave').innerHTML=Array.from({length:31},(_,i)=>'<i style="--bar:'+((i*7)%13)+';animation-delay:-'+(i%8)*.09+'s"></i>').join('');resize();requestAnimationFrame(loop);
 if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
 const pendingFollowups=new Map();
 const LBL={idle:'Lista',listening:'Escuchando',thinking:'Pensando',speaking:'Hablando'};
 function setState(s){state=s;window.lunaMotion?.state(s);$('#st').dataset.s=s;app.dataset.state=s;$('#stt').textContent=s==='idle'&&pendingFollowups.has(cur)?'Continuando…':(s==='idle'&&wakeEnabled?'Hey Luna activo':LBL[s]);const label=s==='speaking'?'Luna está hablando':s==='listening'?'Te escucho':s==='thinking'?'Estoy pensando':wakeEnabled?'Hey Luna activado · En espera':'Núcleo en espera';$('#core-status-text').textContent=label;$('#core-status').dataset.state=s}
-function setMode(m){mode=m;modeT=performance.now();if(m==='core'){if(state==='listening'&&!wakeEnabled)setState('idle');showSelectedOutfit()}if(m==='avatar'){const v=$('#av');v.classList.remove('rev');void v.offsetWidth;v.classList.add('rev');if($('#q').value.trim()&&state==='idle')setState('listening')}app.dataset.mode=m;if(typeof setCleanView==='function')setCleanView(m==='core');document.querySelectorAll('.tog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
+function setMode(m){mode=m;modeT=performance.now();if(m==='core'){if(state==='listening'&&!wakeEnabled)setState('idle');showSelectedOutfit()}if(m==='avatar'){const v=$('#av');v.classList.remove('rev');void v.offsetWidth;v.classList.add('rev');if($('#q').value.trim()&&state==='idle')setState('listening')}app.dataset.mode=m;document.querySelectorAll('.tog button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))}
 const cleanBtn=$('#clean-toggle'),wakeBtn=$('#wake-toggle'),coreStyleBtn=$('#core-style');
 function setCoreStyle(style){app.dataset.coreStyle=style;coreStyleBtn.querySelector('span').textContent=style==='radial'?'Núcleo orbital':'Núcleo analítico';coreStyleBtn.title=style==='radial'?'Cambiar al núcleo analítico':'Cambiar al núcleo orbital';try{localStorage.setItem('luna.core-style.v1',style)}catch{}}
 setCoreStyle(localStorage.getItem('luna.core-style.v1')==='radial'?'radial':'analytic');coreStyleBtn.onclick=()=>setCoreStyle(app.dataset.coreStyle==='radial'?'analytic':'radial');
-function setCleanView(on){app.classList.toggle('interface-clean',on);cleanBtn.setAttribute('aria-pressed',String(on));cleanBtn.title=on?'Mostrar conversación':'Ocultar conversación';cleanBtn.querySelector('span').textContent=on?'Salir vista limpia':'Vista limpia';try{localStorage.setItem('luna.clean-view.v2',on?'1':'0')}catch{}}
-setCleanView(localStorage.getItem('luna.clean-view.v2')!=='0');cleanBtn.onclick=()=>setCleanView(!app.classList.contains('interface-clean'));
+function setCleanView(on){app.classList.toggle('interface-clean',on);cleanBtn.setAttribute('aria-pressed',String(on));cleanBtn.title=on?'Mostrar conversación':'Ocultar conversación';cleanBtn.querySelector('span').textContent=on?'Salir vista limpia':'Vista limpia';try{localStorage.setItem('luna.clean-view.v3',on?'1':'0')}catch{}}
+setCleanView(localStorage.getItem('luna.clean-view.v3')==='1');cleanBtn.onclick=()=>setCleanView(!app.classList.contains('interface-clean'));
 let wakeEnabled=false,wakeRecognizer=null,wakeAwaiting=false,wakeRestartTimer=0;
 function wakeLabel(text){$('#stt').textContent=text}
 function stopWake(){wakeEnabled=false;wakeAwaiting=false;clearTimeout(wakeRestartTimer);const r=wakeRecognizer;wakeRecognizer=null;try{r?.stop()}catch{}wakeBtn.setAttribute('aria-pressed','false');wakeBtn.title='Activar escucha por Hey Luna';wakeLabel(state==='idle'?'Lista':LBL[state]);if(state==='listening'&&!speechRecognizer)setState('idle')}
@@ -1564,8 +1531,35 @@ $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('
  new MutationObserver(()=>{if(cur!=='dracona'&&musicStream)stopMusicListen('La escucha se detuvo al cambiar de personaje.')}).observe(app,{attributes:true,attributeFilter:['data-char']});
  addEventListener('beforeunload',()=>{if(musicStream)musicStream.getTracks().forEach(track=>track.stop())});
 </script>
+<script>
+(function(){
+ const $=s=>document.querySelector(s),app=$('#app'),hr=$('header .hr');
+ /* Ocultar / mostrar chat */
+ const ct=document.createElement('button');ct.type='button';ct.id='chat-toggle';ct.className='mini-control';ct.setAttribute('aria-pressed','false');
+ function setChat(hidden){app.classList.toggle('chat-hidden',hidden);ct.setAttribute('aria-pressed',String(hidden));ct.innerHTML='&#9633; <span>'+(hidden?'Mostrar chat':'Ocultar chat')+'</span>';try{localStorage.setItem('luna.chat-hidden.v1',hidden?'1':'0')}catch{}}
+ ct.onclick=()=>setChat(!app.classList.contains('chat-hidden'));
+ hr.insertBefore(ct,$('#pal'));let st='0';try{st=localStorage.getItem('luna.chat-hidden.v1')||'0'}catch{}setChat(st==='1');
+ /* Circuitos: puntos luminosos que recorren las pistas + velocidad */
+ const NS='http://www.w3.org/2000/svg';
+ document.querySelectorAll('#circuit-scenery .circuit-set').forEach(set=>{const cur=set.querySelector('.circuit-current');if(!cur)return;
+  cur.getAttribute('d').split(/(?=M)/).filter(Boolean).forEach((d,i)=>{const c=document.createElementNS(NS,'circle');c.setAttribute('r','2.4');c.setAttribute('class','circuit-dot');
+   const m=document.createElementNS(NS,'animateMotion');m.setAttribute('path',d);m.setAttribute('repeatCount','indefinite');m.setAttribute('begin',(i*-6)+'s');m.setAttribute('dur','40s');c.append(m);set.append(c)})});
+ const DUR={calm:40,normal:20};
+ function setCircuit(v){if(!DUR[v]&&v!=='reduced')v='calm';app.dataset.circuit=v;document.querySelectorAll('.circuit-dot animateMotion').forEach(m=>m.setAttribute('dur',(DUR[v]||40)+'s'));
+  document.querySelectorAll('#circuit-pop input').forEach(i=>i.checked=i.value===v);try{localStorage.setItem('luna.circuit-speed.v1',v)}catch{}}
+ const gear=document.createElement('button');gear.type='button';gear.id='circuit-gear';gear.className='mini-control';gear.title='Movimiento de los circuitos';gear.setAttribute('aria-haspopup','true');gear.setAttribute('aria-expanded','false');gear.innerHTML='&#9881; <span>Circuitos</span>';
+ const pop=document.createElement('div');pop.id='circuit-pop';pop.hidden=true;pop.innerHTML='<b>Circuitos</b><small>Controla el movimiento del fondo.</small>'+[['calm','Calmo'],['normal','Normal'],['reduced','Reducido']].map(([v,l])=>'<label><input type="radio" name="circ" value="'+v+'"> '+l+'</label>').join('');
+ hr.insertBefore(gear,ct);app.append(pop);
+ gear.onclick=e=>{e.stopPropagation();pop.hidden=!pop.hidden;gear.setAttribute('aria-expanded',String(!pop.hidden))};
+ pop.onclick=e=>e.stopPropagation();pop.addEventListener('change',e=>setCircuit(e.target.value));
+ document.addEventListener('click',()=>{pop.hidden=true;gear.setAttribute('aria-expanded','false')});document.addEventListener('keydown',e=>{if(e.key==='Escape'){pop.hidden=true}});
+ let cv='calm';try{cv=localStorage.getItem('luna.circuit-speed.v1')||'calm'}catch{}setCircuit(cv);
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches&&!localStorage.getItem('luna.circuit-speed.v1'))setCircuit('reduced');
+ /* Holograma: el deslizador controla --h (transparencia real vía CSS) */
+ const hs=$('#hr');if(hs){const ap=()=>app.style.setProperty('--h',(hs.value/100).toFixed(2));hs.addEventListener('input',ap);ap();}
+})();
+</script>
 <script src="/static/conversation/dracona-motion.js?v=27.3-mouth-music-20261202"></script>
-<script src="/static/conversation/luna-redesign.js?v=29"></script>
 </body></html>
 
 """
