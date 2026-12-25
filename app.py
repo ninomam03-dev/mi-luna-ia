@@ -354,7 +354,7 @@ footer #eq{flex:0 0 100%;width:100%;max-width:100%!important;margin:0!important;
 #chatpanel{border:1px solid rgba(224,184,74,.45);box-shadow:0 0 18px rgba(224,184,74,.12),0 14px 40px #0008;background:linear-gradient(180deg,rgba(34,24,44,.9),rgba(16,11,26,.92))}
 #chatpanel .cp-head{font-size:13px;font-weight:600;padding:12px 12px 12px 16px}
 #chatpanel .cp-head:before{display:none}
-#chatpanel .cp-head span:before{content:'💬';margin-right:8px;font-size:13px}
+#chatpanel .cp-head #cp-title:before{content:'💬';margin-right:8px;font-size:13px}
 #chatpanel .cp-head button{font-size:10.5px;border-radius:10px;padding:5px 10px;color:#f0e0b8}
 #chatpanel .cp-compose{flex:none;padding:8px 10px 10px;border-top:1px solid rgba(224,184,74,.16)}
 #chatpanel .cp-compose #f{max-width:none!important;width:100%;margin:0!important;padding:5px 6px!important;gap:6px;border-radius:14px;flex:none}
@@ -412,6 +412,20 @@ header{background:linear-gradient(180deg,rgba(24,16,34,.92),rgba(14,10,24,.9))!i
 #chatpanel,.pn{width:clamp(280px,20vw,380px)}
 #chatpanel .cp-head span{font-size:13px}
 @media(max-width:1100px){#chatpanel,.pn{width:clamp(220px,26vw,300px)}}
+
+/* v32b: ventanas estrechas */
+#app{--pw:clamp(220px,19vw,380px)}
+.pn,#chatpanel{width:var(--pw)!important}
+#scene-frame{left:calc(var(--pw) + 46px)!important;right:calc(var(--pw) + 46px)!important}
+@media(max-width:1250px){#chatpanel .t2{display:none}.pn.l{left:16px}.pn.r{right:16px}#chatpanel{right:16px}#wardrobe summary{min-width:0}}
+@media(max-width:1250px){header .mini-control span{display:none}header .mini-control{padding:8px 10px}#ambient-btn span{display:inline}}
+
+/* v34: columna izquierda con 4 paneles; chat a toda la altura derecha */
+.pn.l.a{top:13%}.pn.l.b{top:29.5%}
+.pn.r.a{right:auto!important;left:28px!important;top:46%!important}
+.pn.r.b{right:auto!important;left:28px!important;top:62.5%!important}
+#chatpanel{top:14px!important;bottom:12px}
+@media(max-width:1250px){.pn.r.a,.pn.r.b{left:16px!important}}
 </style></head>
 <body>
 <div id="app" data-mode="core"><svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -1701,13 +1715,13 @@ $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('
  /* ---------- Chat: encabezado propio y compositor dentro del panel ---------- */
  const log0=$('#log');if(log0&&!$('#chatpanel')){const p0=document.createElement('section');p0.id='chatpanel';p0.setAttribute('aria-label','Conversación');const h0=document.createElement('div');h0.className='cp-head';p0.append(h0,log0);stage.append(p0)}
  const panel=$('#chatpanel'),form=$('#f'),foot=$('footer');
- if(panel){const head=panel.querySelector('.cp-head');head.innerHTML='<span id="cp-title">Conversación con Draconia</span><button type="button" id="cp-hide" aria-label="Ocultar chat">Ocultar</button>';
+ if(panel){const head=panel.querySelector('.cp-head');head.innerHTML='<span id="cp-title"><span class="t1">Conversación</span><span class="t2"> con Draconia</span></span><button type="button" id="cp-hide" aria-label="Ocultar chat">Ocultar</button>';
   $('#cp-hide').onclick=()=>$('#chat-toggle')?.click();
   const comp=document.createElement('div');comp.className='cp-compose';panel.append(comp);
   const showBtn=document.createElement('button');showBtn.type='button';showBtn.id='show-chat';showBtn.textContent='Mostrar chat';showBtn.onclick=()=>$('#chat-toggle')?.click();foot.append(showBtn);
   function place(){const hidden=app.classList.contains('chat-hidden');if(hidden){if(form.parentNode!==foot)foot.append(form)}else if(form.parentNode!==comp)comp.append(form)}
   new MutationObserver(place).observe(app,{attributes:true,attributeFilter:['class']});place();
-  const title=()=>{const t=$('#cp-title');if(t)t.textContent='Conversación con '+(NAMES[app.dataset.char]||'Draconia')};
+  const title=()=>{const t=$('#cp-title');if(t)t.innerHTML='<span class="t1">Conversación</span><span class="t2"> con '+(NAMES[app.dataset.char]||'Draconia')+'</span>'};
   new MutationObserver(title).observe(app,{attributes:true,attributeFilter:['data-char']});title();}
  /* ---------- Fondo por hora de la HISTORIA ---------- */
  const cv=document.createElement('canvas');cv.id='ambient';cv.setAttribute('aria-hidden','true');stage.prepend(cv);const g=cv.getContext('2d');
@@ -1747,7 +1761,7 @@ $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('
   if(wm>.01){for(let i=0;i<7;i++){const x0=-W*.08+i*W*.06,w=W*.04+(i%3)*W*.012;gr=g.createLinearGradient(x0,H*.45,x0+W*.75,0);gr.addColorStop(0,'rgba(255,196,110,'+.20*wm+')');gr.addColorStop(1,'rgba(255,196,110,0)');g.fillStyle=gr;g.beginPath();g.moveTo(x0,H*.5);g.lineTo(x0+w,H*.5);g.lineTo(x0+w+W*.9,-H*.3);g.lineTo(x0+W*.9,-H*.3);g.closePath();g.fill()}}
   g.globalCompositeOperation='source-over';
   /* luna */
-  const ma=Math.max(.45*wa,.95*wn);if(ma>.02){const mx=W*.70,my=H*.17,r=Math.min(W,H)*.04;g.save();g.globalAlpha=ma;g.beginPath();g.arc(mx,my,r,0,6.283);g.clip();g.beginPath();g.rect(mx-r*2,my-r*2,r*4,r*4);g.arc(mx+r*.42,my-r*.12,r*.9,0,6.283);g.fillStyle='rgba(246,222,170,1)';g.fill('evenodd');g.restore()}
+  const ma=Math.max(.45*wa,.95*wn);if(ma>.02){const mx=W*.64,my=H*.17,r=Math.min(W,H)*.04;g.save();g.globalAlpha=ma;g.beginPath();g.arc(mx,my,r,0,6.283);g.clip();g.beginPath();g.rect(mx-r*2,my-r*2,r*4,r*4);g.arc(mx+r*.42,my-r*.12,r*.9,0,6.283);g.fillStyle='rgba(246,222,170,1)';g.fill('evenodd');g.restore()}
   /* estrellas */
   const sv=Math.max(wn,wa*.25);if(sv>.02){for(const s of STARS){const a=s.a*sv*(reduced?.8:.62+.38*Math.sin(t*s.sp+s.ph));g.fillStyle='rgba(232,238,255,'+a+')';g.beginPath();g.arc(s.x*W,s.y*H,s.r,0,6.283);g.fill()}}
   if(!reduced&&wn>.7){if(!shoot&&now>nextShoot){const n=Math.random()<.3?2:1;shoot=Array.from({length:n},(_,i)=>({x:W*(.15+Math.random()*.6),y:H*(.05+Math.random()*.22),t0:now+i*1100,dur:900,len:W*.08}));nextShoot=now+14000+Math.random()*16000}
@@ -1770,6 +1784,7 @@ $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('
  const hr0=$('header .hr');hr0.append(ab);
  function labelAmb(){ab.innerHTML='<b>'+ICO[pick()]+'</b> <span>'+LAB[pick()]+(sel==='auto'?'':' ·')+'</span>'}
  setInterval(labelAmb,1000);labelAmb();
+ setInterval(()=>document.querySelectorAll('header .mini-control').forEach(b=>{const t=b.querySelector('span')?.textContent?.trim();if(t){b.setAttribute('aria-label',t);b.title=t}}),1500);
  window.lunaAmbient={set(v){sel=v;try{localStorage.setItem(KEY,v)}catch{}document.querySelectorAll('#circuit-pop input[name=amb]').forEach(i=>i.checked=i.value===v);labelAmb()},get:()=>sel};
  ab.onclick=()=>{const order=['auto','dawn','dusk','night'];window.lunaAmbient.set(order[(order.indexOf(sel)+1)%4])};
  /* ---------- Ajustes de escena (holograma, circuitos, ambiente) ---------- */
@@ -1802,12 +1817,12 @@ $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('
  window.drawCore=function(t){
   if(mode!=='core'){orig(t);return}
   g.clearRect(0,0,W,H);
-  {const bx=W*.5,by=H*.80,rx=Math.min(W*.30,H*.55);g.save();g.translate(bx,by);g.lineCap='round';
+  {const cw=(document.querySelector('#chatpanel')?.offsetWidth||330),room=Math.max(90,W/2-cw-50),bx=W*.5,by=H*.80,rx=Math.min(W*.30,H*.55,room);g.save();g.translate(bx,by);g.lineCap='round';
    [[1,.17,.55,[]],[.84,.145,.45,[6,10]],[.66,.115,.8,[]],[.5,.09,.5,[2,6]]].forEach(([k,e,a,d])=>{g.setLineDash(d);g.lineWidth=k===.66?1.8:1;g.strokeStyle='rgba(240,196,90,'+a+')';g.shadowColor='rgba(240,196,90,.7)';g.shadowBlur=k===.66?12:4;g.beginPath();g.ellipse(0,0,rx*k,rx*k*e*1.6,0,0,6.283);g.stroke()});
    g.setLineDash([]);g.shadowBlur=0;const bg=g.createRadialGradient(0,0,0,0,0,rx*.7);bg.addColorStop(0,'rgba(240,180,60,.22)');bg.addColorStop(1,'rgba(240,180,60,0)');g.fillStyle=bg;g.beginPath();g.ellipse(0,0,rx*.7,rx*.16,0,0,6.283);g.fill();g.restore()}
   const c=g2;c.clearRect(0,0,W,H);
   const tgt=state==='speaking'?.5+.35*Math.abs(Math.sin(t*7.3)*Math.sin(t*2.9)):state==='thinking'?.3+.1*Math.sin(t*4):0;env+=(tgt-env)*.08;
-  const cx=W*.5,cy=H*.43,R=Math.min(W*.2,H*.40)*(1+env*.03),rot=t*(matchMedia('(prefers-reduced-motion: reduce)').matches?0:.08);
+  const cx=W*.5,cy=H*.43,R=Math.min(W*.2,H*.40,Math.max(90,W/2-((document.querySelector('#chatpanel')?.offsetWidth)||330)-40))*(1+env*.03),rot=t*(matchMedia('(prefers-reduced-motion: reduce)').matches?0:.08);
   c.save();c.translate(cx,cy);c.globalCompositeOperation='lighter';
   let gl=c.createRadialGradient(0,0,0,0,0,R*.9);gl.addColorStop(0,'rgba(255,196,80,'+(.34+env*.15)+')');gl.addColorStop(.3,'rgba(255,160,40,.10)');gl.addColorStop(1,'rgba(255,140,30,0)');c.fillStyle=gl;c.beginPath();c.arc(0,0,R*.9,0,6.283);c.fill();
   for(const p of P){const ang=p.a*6.283/ARMS+p.u*4.2+rot+p.j,rad=R*(.04+p.u*.98)*(1+p.r),x=Math.cos(ang)*rad,y=Math.sin(ang)*rad*.86;
@@ -3577,5 +3592,6 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=int(os.environ.get("PORT", "5000"))
     )
+
 
 
