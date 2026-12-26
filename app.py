@@ -10,6 +10,7 @@ import re
 import threading
 import time
 import uuid
+import unicodedata
 from datetime import datetime
 from zoneinfo import ZoneInfo
 from urllib.error import HTTPError, URLError
@@ -34,7 +35,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v28.4-20261203">
+<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v28.5-20261223">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1905,7 +1906,7 @@ header{box-shadow:0 1px 14px rgba(var(--accrgb),.1)}
 <p class="err" id="err"></p>
 <script>
 const voices=[
- ["es-ES-ElviraNeural","España · adulta, firme y elegante (la actual de Draconia)"],
+  ["es-ES-ElviraNeural","España · acento peninsular (solo prueba de voz)"],
  ["es-ES-AbrilNeural","España · joven, alegre"],
  ["es-MX-DaliaNeural","México · adulta, cálida (la actual de Aurora)"],
  ["es-MX-CandelaNeural","México · joven, enérgica"],
@@ -2491,6 +2492,85 @@ def _turn_text(turn):
 def _history_messages(history):
     return [{"role": turn["role"], "content": _turn_text(turn)} for turn in history or []]
 
+
+def _normalise_message_for_repeat_check(value):
+    text = unicodedata.normalize("NFKD", str(value or "")).casefold()
+    text = "".join(char for char in text if not unicodedata.combining(char))
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+
+
+_REPEAT_CLAIM_RE = re.compile(
+    r"\b(?:ya (?:me )?(?:lo )?dijiste|ya lo (?:dijiste|mencionaste|preguntaste)|"
+    r"ya (?:me )?lo habias dicho|me (?:lo )?(?:estas )?repitiendo|"
+    r"(?:lo|me lo) repetiste|no (?:me )?(?:lo )?repitas|no me repitas|"
+    r"me lo estas diciendo (?:otra vez|de nuevo)|lo dijiste (?:dos|varias|muchas) veces|"
+    r"me lo dijiste (?:dos|varias|muchas) veces|me acabas de decir (?:lo mismo|eso)|"
+    r"ya te escuche|me repites (?:lo mismo|la misma cosa|las cosas)|"
+    r"repites (?:las cosas|lo mismo|la misma cosa)(?: (?:dos|varias|muchas) veces)?|"
+    r"me lo repites(?: otra vez| de nuevo)?|me dijiste eso antes)\b"
+)
+
+
+def _has_recent_duplicate_user_message(history, current_message):
+    current = _normalise_message_for_repeat_check(current_message)
+    if not current:
+        return False
+    prior = [
+        _normalise_message_for_repeat_check(turn.get("content", ""))
+        for turn in (history or [])[-12:]
+        if isinstance(turn, dict) and turn.get("role") == "user"
+    ]
+    return current in prior
+
+
+def _repeat_validation_instruction(history, current_message):
+    if _has_recent_duplicate_user_message(history, current_message):
+        return (
+            " Control objetivo de repeticiones: el mensaje actual coincide, ignorando puntuación, "
+            "mayúsculas y tildes, con un mensaje reciente del interlocutor. Solo puedes mencionar "
+            "esa coincidencia si resulta pertinente; no exageres ni conviertas retomar un tema en repetición. "
+        )
+    return (
+        " Control objetivo de repeticiones: no hay un mensaje reciente del interlocutor con el mismo "
+        "contenido que el actual. No afirmes que ya te lo dijo, que lo repitió, que te lo preguntó "
+        "antes ni le pidas que no lo repita. Un tema parecido, una acción narrada o una frase del "
+        "asistente no cuentan como repetición. Responde al mensaje presente sin regañarlo. "
+    )
+
+
+def _response_has_repeat_claim(response):
+    if not isinstance(response, dict):
+        return False
+    fields = [response.get("reply", "")]
+    followup = response.get("followup")
+    if isinstance(followup, dict):
+        fields.append(followup.get("reply", ""))
+    return any(
+        _REPEAT_CLAIM_RE.search(_normalise_message_for_repeat_check(text))
+        for text in fields if isinstance(text, str)
+    )
+
+
+def _remove_false_repeat_claims(response):
+    if not isinstance(response, dict):
+        return response
+
+    def clean(text):
+        parts = re.split(r"(?<=[.!?…])\s+", str(text or "").strip())
+        return " ".join(
+            part for part in parts
+            if part and not _REPEAT_CLAIM_RE.search(_normalise_message_for_repeat_check(part))
+        ).strip()
+
+    response["reply"] = clean(response.get("reply", ""))
+    followup = response.get("followup")
+    if isinstance(followup, dict) and isinstance(followup.get("reply"), str):
+        followup["reply"] = clean(followup["reply"])
+    if not response.get("reply") and not (isinstance(followup, dict) and followup.get("reply")):
+        response["reply"] = "Te sigo."
+    return response
+
+
 def _mood_instruction(character, value):
     moods = {
         "dracona": {
@@ -2586,7 +2666,8 @@ def _language_instruction(character):
     if character == "dracona":
         shared += (
             " Español latinoamericano neutro, contemporáneo y natural. No uses español peninsular ni "
-            "giros antiguos o de doblaje: evita vosotros, os, vale como muletilla, pavonearte, "
+            "giros antiguos o de doblaje: evita vosotros, os, vale como muletilla, tío, tía, "
+            "venga, mola, chaval, flipar, hostia, gilipollas, estar hasta el cogote y pavonearte, "
             "qué osadía, me hallo, habéis, sois y construcciones semejantes. Tampoco fuerces "
             "dominicanismos, mexicanismos, colombianismos ni jerga local: habla en un español "
             "latino amplio y claro. La elegancia de Draconia está en su seguridad y elección de "
@@ -2930,7 +3011,7 @@ def _dialogue_response(raw, character):
 @app.get("/api/version")
 def version():
     canon = _tifon_canon_status() if _tifon_canon_status else {"available": False}
-    return jsonify(build="tifon-memory-v28.4-20261203", tifon_canon=canon)
+    return jsonify(build="tifon-memory-v28.5-20261223", tifon_canon=canon)
 
 def _scene_text(value):
     return str(value or "").casefold().translate(str.maketrans("áéíóúüñ", "aeiouun"))
@@ -3285,7 +3366,7 @@ def _chat_failure(failures, request_id):
     summary = _failure_summary(failures)
     if summary:
         text += " Detalle: " + summary + "."
-    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v28.4-20261203", retryable=any(f['retryable'] for f in failures)), 503
+    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v28.5-20261223", retryable=any(f['retryable'] for f in failures)), 503
 
 
 @app.post("/api/chat")
@@ -3333,7 +3414,7 @@ def chat():
         silent.update(brain='Escena local', model=None, requested_brain='OpenRouter' if preference == 'openrouter' else 'Gemini',
                       preferred_brain='OpenRouter' if preference == 'openrouter' else 'Gemini', routing_attempts=[],
                       chat_mode=chat_mode or ('role' if preference == 'openrouter' else 'normal'),
-                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v28.4-20261203')
+                       request_id=uuid.uuid4().hex[:12], build='tifon-memory-v28.5-20261223')
         return jsonify(silent)
     history = _clean_history(npc_scene['turns'], limit=12) if npc_scene else _knowledge_context(data, character, message)
     candidate_memory = data.get("memory")
@@ -3376,7 +3457,7 @@ def chat():
         + _contemporary_instruction()
         + (ROLE_MODE_DIALOGUE if chat_mode == "role" else "")
         + _variety_instruction(history)
-        + (" Regla estricta sobre supuestas repeticiones: no digas que el interlocutor ya dijo, repitió o preguntó algo dos veces a menos que el historial reciente contenga realmente dos mensajes suyos iguales o inequívocamente duplicados. No infieras repetición por semejanza temática, por una frase anterior del asistente ni por una acción descrita. Si no puedes verificarlo en el historial, no menciones repetición y responde normalmente al mensaje actual. " if character == "dracona" else "")
+        + (_repeat_validation_instruction(history, original_message) if character == "dracona" else "")
         + _initiative_instruction()
         + _scene_actor_instruction()
         + _scene_event_instruction(event, data.get("shared_sleep") is True, now)
@@ -3495,6 +3576,26 @@ def chat():
                 response.pop('scene_action', None)
                 response.pop('followup', None)
                 response.pop('memory', None)
+            if character == "dracona" and not _has_recent_duplicate_user_message(history, original_message) and _response_has_repeat_claim(response):
+                repair_instructions = instructions + (
+                    " Corrección obligatoria de tu borrador: no existe una repetición textual reciente del mensaje actual. "
+                    "Tu borrador acusó al interlocutor de repetir algo sin evidencia. Redacta de nuevo una respuesta "
+                    "natural que atienda únicamente su mensaje actual; no menciones repetición, no lo regañes y conserva "
+                    "el resto de la continuidad. Devuelve el mismo formato JSON."
+                )
+                try:
+                    repaired = _request_with_recovery(
+                        name, provider, message, repair_instructions,
+                        (history if npc_scene else _style_examples(character) + history),
+                        deadline, failures, request_id
+                    )
+                    if isinstance(repaired, dict) and not _response_has_repeat_claim(repaired):
+                        response = repaired
+                        response.update(_dialogue_response(response.get("reply", ""), character))
+                except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, RuntimeError) as error:
+                    app.logger.info("Luna descartó corrección de repetición request=%s tipo=%s", request_id, type(error).__name__)
+                if _response_has_repeat_claim(response):
+                    response = _remove_false_repeat_claims(response)
             if isinstance(response.get("memory"), dict):
                 response["memory"].update(knowledge_version=2, known_by=[character])
             response["chat_mode"] = chat_mode or ("role" if preference == "openrouter" else "normal")
@@ -3502,7 +3603,7 @@ def chat():
             response["routing_attempts"] = failures
             response["preferred_brain"] = enabled[0][0]
             response["request_id"] = request_id
-            response["build"] = "tifon-memory-v28.4-20261203"
+            response["build"] = "tifon-memory-v28.5-20261223"
             return jsonify(response)
         except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, RuntimeError) as error:
             detail = _failure_detail(name, error)
