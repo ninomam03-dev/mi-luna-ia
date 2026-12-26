@@ -35,7 +35,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v28.5-20261223">
+<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v28.6-20261223">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -357,6 +357,12 @@ footer #eq{flex:0 0 100%;width:100%;max-width:100%!important;margin:0!important;
 #chatpanel .cp-head:before{display:none}
 #chatpanel .cp-head #cp-title:before{content:'💬';margin-right:8px;font-size:13px}
 #chatpanel .cp-head button{font-size:10.5px;border-radius:10px;padding:5px 10px;color:#f0e0b8}
+ #chatpanel .mood-sensor{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:8px;flex:none;margin:8px 10px 0;padding:8px 10px;border:1px solid rgba(224,184,74,.22);border-radius:12px;background:rgba(224,184,74,.055);color:#e8dfcf}
+ #chatpanel .mood-sensor .mood-face{font-size:21px;text-align:center}
+ #chatpanel .mood-sensor .mood-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+ #chatpanel .mood-sensor small{font-size:9px;line-height:1.25;color:#a99db7}
+ #chatpanel .mood-sensor b{font-size:11px;font-weight:600;text-transform:capitalize;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #chatpanel .mood-sensor .mood-level{font-size:9px;white-space:nowrap;color:#d8c79c}
 #chatpanel .cp-compose{flex:none;padding:8px 10px 10px;border-top:1px solid rgba(224,184,74,.16)}
 #chatpanel .cp-compose #f{max-width:none!important;width:100%;margin:0!important;padding:5px 6px!important;gap:6px;border-radius:14px;flex:none}
 #chatpanel .cp-compose #f input{padding:9px 4px!important;font-size:12.5px!important}
@@ -534,6 +540,14 @@ function returnClockDelay(text,minutes){const t=normalizeTimeText(text),m=t.matc
 function existingDeparture(character){for(const turn of conversations[character].slice(-8).reverse()){if(turn.role!=='assistant')continue;const text=normalizeTimeText(turn.content);if(/\b(si salgo|si me voy|no voy a salir|no salgo|quizas salga|tal vez salga)\b/.test(text))continue;if(/ya (?:volvi|regrese|estoy en casa)|he vuelto/.test(text))return null;if(/\b(contigo|juntos|vamos)\b/.test(text))continue;if(/\b(vuelvo|volvere|regreso|regresare|tardare|voy a salir|salgo|me voy)\b/.test(text)){const minutes=durationMinutes(text);if(minutes)return {return_after_minutes:minutes,destination:'el recado que anunció'};const delay=returnClockDelay(text,timeline(character).minutes);if(delay!==null)return {return_after_minutes:delay,destination:'el recado que anunció'};}}return null;}
 function installDeparture(character,plan){const r=timeline(character),duration=Math.max(5,Math.min(1440,Math.round(Number(plan?.return_after_minutes)||90)));saveTimeline(character,{phase:'away',startedAt:r.minutes,returnAt:r.minutes+duration,destination:typeof plan?.destination==='string'?plan.destination.slice(0,120):'un recado',note:'',attemptedAt:0});}
 function requestInitiative(){const r=timeline();if(r.phase==='away'){saveTimeline(cur,{minutes:Math.max(r.minutes,r.returnAt),note:'Salto hasta su regreso.',attemptedAt:0});return ask('',null,{kind:'return',lead:true});}return ask('',null,{kind:'initiative'});}
+const idleInitiativeTimers=new Map();
+function cancelIdleInitiative(character=cur){const timer=idleInitiativeTimers.get(character);if(timer)clearTimeout(timer);idleInitiativeTimers.delete(character);}
+function scheduleIdleInitiative(character=cur){
+ cancelIdleInitiative(character);const settings=sceneSettings(character);if(!settings.lead||settings.mode!=='chat'||chatMode(character)!=='role')return;
+ const latestUser=conversations[character].slice().reverse().find(turn=>turn.role==='user'&&!turn.private_scene);if(!latestUser)return;const expectedAt=latestUser.at||0;const deadline=Date.now()+10*60000;
+ const tick=async()=>{if(Date.now()>deadline){cancelIdleInitiative(character);return;}const current=sceneSettings(character),lastUser=conversations[character].slice().reverse().find(turn=>turn.role==='user'&&!turn.private_scene);if(!current.lead||current.mode!=='chat'||chatMode(character)!=='role'||!lastUser||(lastUser.at||0)!==expectedAt){cancelIdleInitiative(character);return;}if(document.hidden||character!==cur||busy.has(character)||($('#q')?.value||'').trim()){const timer=setTimeout(tick,4000);idleInitiativeTimers.set(character,timer);return;}cancelIdleInitiative(character);const lastTurn=conversations[character].at(-1);if(lastTurn?.role==='assistant')await ask('',null,{kind:'initiative',lead:true,autonomous:true});};
+ const timer=setTimeout(tick,120000);idleInitiativeTimers.set(character,timer);
+}
 async function beginSolo(character=cur){cancelFollowup(character);stopVoice();setState('idle');const current=timeline(character);if(current.phase!=='home')saveTimeline(character,{phase:'home',startedAt:0,returnAt:0,destination:'',attemptedAt:0,note:'Separación narrativa: sin regreso automático.'});saveSceneSettings(character,{mode:'solo',lastActive:Date.now(),lastAttempt:Date.now()});saveNpcScene({location:'',present:[],active:'',turns:[]},character);if(character===cur){$('#scene-note').textContent='Narrando a solas: Draconia queda fuera de escena y no responderá ni regresará por su cuenta. Tú decides cuándo volver a Conversar o usar Ella empieza.';}}
 function advanceNarrative(text,character){const amount=narrativeDuration(text);if(amount){const r=timeline(character);saveTimeline(character,{minutes:r.minutes+amount.minutes,note:(amount.estimated?'Salto estimado de ficción: ':'Salto narrado: ')+amount.minutes+' min.',attemptedAt:0});}else saveTimeline(character,{note:'Sin salto de tiempo identificado. Puedes indicar una duración o avanzar el reloj.'});setTimeout(()=>maybeNarrativeReturn(character),0);}
 async function maybeNarrativeReturn(character=cur,force=false){if(rhythmDraft(character).holding)return;const r=timeline(character);if(character!==cur||document.hidden||document.querySelector('.turn-editor,dialog[open]')||['sleep','solo'].includes(sceneSettings(character).mode)||busy.has(character)||$('#q').value.trim()||state==='speaking'||state==='thinking'||r.phase!=='away'||r.minutes<r.returnAt||r.attemptedAt&&!force)return;saveTimeline(character,{attemptedAt:Date.now()});await ask('',null,{kind:'return'});}
@@ -788,6 +802,12 @@ function currentMood(character,now=Date.now()){
  try{localStorage.setItem(moodKey,JSON.stringify(Object.fromEntries(['dracona','rem','luna'].filter(key=>moods[key]).map(key=>[key,moods[key]]))));}catch{}
  return name;
 }
+ const emotionalStateKey='luna.character-emotion.v1';
+ const emotionalNames=['neutral','feliz','contenta','cariñosa','juguetona','coqueta','pícara','dominante','excitada','triste','muy triste','deprimida','aburrida','enojada','caprichosa','reservada','necesita mimos','cansada','sorprendida'];
+ const physicalNames=['bien','cansada','indispuesta','enferma','recuperándose'];
+ function readEmotionalState(character=cur){try{const data=JSON.parse(localStorage.getItem(emotionalStateKey)||'{}');const value=data?.[character];if(!value||!emotionalNames.includes(value.emotion)||!physicalNames.includes(value.physical)||!Number.isFinite(value.intensity))return null;return {emotion:value.emotion,intensity:Math.max(1,Math.min(5,Math.round(value.intensity))),physical:value.physical,detail:String(value.detail||'').slice(0,100)};}catch{return null;}}
+ function saveEmotionalState(value,character=cur){if(!value||!emotionalNames.includes(value.emotion)||!physicalNames.includes(value.physical)||!Number.isFinite(Number(value.intensity)))return false;let all={};try{all=JSON.parse(localStorage.getItem(emotionalStateKey)||'{}')||{};}catch{}all[character]={emotion:value.emotion,intensity:Math.max(1,Math.min(5,Math.round(Number(value.intensity)))),physical:value.physical,detail:String(value.detail||'').replace(/\s+/g,' ').trim().slice(0,100),updatedAt:Date.now()};localStorage.setItem(emotionalStateKey,JSON.stringify(all));if(character===cur)renderEmotionalSensor();return true;}
+ function renderEmotionalSensor(){const face=$('#mood-face'),title=$('#mood-title'),level=$('#mood-level'),detail=$('#mood-detail');if(!face||!title||!level||!detail)return;const value=readEmotionalState(cur);if(!value){face.textContent='◌';title.textContent='Sin lectura todavía';level.textContent='';detail.textContent='Se actualizará con la escena';return;}const faces={neutral:'✨',feliz:'😊',contenta:'😊',cariñosa:'💗',juguetona:'😏',coqueta:'😉',pícara:'😈',dominante:'🔥',excitada:'❤️‍🔥',triste:'😔','muy triste':'😢',deprimida:'🌧️',aburrida:'🥱',enojada:'😠',caprichosa:'🙃',reservada:'🤍','necesita mimos':'🫂',cansada:'😴',sorprendida:'😮'};face.textContent=faces[value.emotion]||'✨';title.textContent=value.emotion;level.textContent='Intensidad '+value.intensity+'/5';const physical=value.physical==='bien'?'Bien':value.physical[0].toUpperCase()+value.physical.slice(1);detail.textContent=(value.detail?value.detail+' · ':'')+'Físico: '+physical;}
 const memoryKey='luna.conversations.v1';
 const npcSceneKey='luna.solo-interlocutors.v1';
 function npcScene(character=cur){try{const data=JSON.parse(localStorage.getItem(npcSceneKey)||'{}');const state=data[character];return state&&typeof state==='object'?state:{location:'',present:[],active:'',turns:[]};}catch{return {location:'',present:[],active:'',turns:[]};}}
@@ -1000,6 +1020,7 @@ function editUserTurn(index,bubble){
 }
 function showConversation(){
  syncSceneControls();
+  renderEmotionalSensor();
  expireConversations();
  $('#log').replaceChildren();
  conversations[cur].forEach((turn,index)=>{if(turn.npc===true)addNPC(turn);else if(!(turn.role==='assistant'&&turn.content===''&&cleanSceneAction(turn.scene_action)&&!/^Pensamiento de\b/i.test(turn.scene_action)))add(turn.role==='user'?'yo':'luna',turn.role==='user'?turnText(turn):(safeDialogue(turnText(turn))||'Esta respuesta tenía un error de formato. Puedes corregir el mensaje anterior y regenerarla.'));if(turn.role==='user'){const bubble=$('#log').lastElementChild,button=document.createElement('button');button.type='button';button.className='message-edit';button.textContent='Editar';button.setAttribute('aria-label','Editar mensaje '+(index+1));button.disabled=busy.has(cur);button.onclick=()=>editUserTurn(index,bubble);bubble.append(button);}if(turn.role==='assistant'&&turn.npc!==true){const reaction=cleanSceneAction(turn.scene_action)||cleanSceneAction(splitPrivateReaction(turn.content,cur).scene_action);if(reaction)addSceneAction(reaction,turn.scene_emotion);}});
@@ -1153,7 +1174,7 @@ function readSceneIntents(){try{const v=JSON.parse(sessionStorage.getItem(sceneI
 function sceneSettings(character=cur){const r=readSceneControls()[character]||{};let mode=['chat','solo','sleep'].includes(r.mode)?r.mode:'chat';return {mode,lead:r.lead===true,welcome:r.welcome!==false,wakeTime:/^\d{2}:\d{2}$/.test(r.wakeTime||'')?r.wakeTime:'07:00',sleptAt:Number(r.sleptAt)||0,wakeAt:Number(r.wakeAt)||0,sharedSleep:r.sharedSleep===true,lastGreeting:Number(r.lastGreeting)||0,lastActive:Number(r.lastActive)||0,lastAttempt:Number(r.lastAttempt)||0};}
 function saveSceneSettings(character,patch){const all=readSceneControls(),base=sceneSettings(character);if(character===cur&&sceneControlsCharacter===cur&&['chat','solo','sleep'].includes($('#scene-mode').value))base.mode=$('#scene-mode').value;if(Object.prototype.hasOwnProperty.call(patch,'mode')){const intents=readSceneIntents();if(patch.mode==='solo')intents[character]='solo';else delete intents[character];try{sessionStorage.setItem(sceneIntentKey,JSON.stringify(intents));}catch{}if(character===cur)$('#scene-mode').value=patch.mode;}all[character]={...base,...patch};localStorage.setItem(sceneControlKey,JSON.stringify(all));if(character===cur)syncSceneControls();}
 addEventListener('storage',e=>{if(e.key===sceneControlKey)syncSceneControls();});addEventListener('focus',()=>syncSceneControls());
-function syncSceneControls(){syncChatMode();syncTimeline();const r=sceneSettings();if(sceneControlsCharacter===cur&&['chat','solo','sleep'].includes($('#scene-mode').value))r.mode=$('#scene-mode').value;sceneControlsCharacter=cur;$('#scene-indicator').textContent=r.mode==='solo'?'Narrando a solas · NPCs responden al interactuar':r.mode==='sleep'?'Descansando · escena en pausa':(r.lead?'Ella lleva la iniciativa':'Conversación compartida');$('#scene-lead-stop').hidden=!r.lead;$('#scene-start').setAttribute('aria-pressed',String(r.lead));$('#scene-mode').value=r.mode;$('#scene-welcome').checked=r.welcome;$('#scene-wake').value=r.wakeTime;$('#scene-note').textContent=r.mode==='solo'?'Narración a solas: Draconia queda fuera de escena. No hablará, actuará ni regresará automáticamente. Los personajes secundarios pueden responder si interactúas con ellos. Tú decides cuándo volver a Conversar o usar Ella empieza.':r.mode==='sleep'?'Descansando: la escena de despertar podrá aparecer al volver a abrir después de la hora elegida.':'Conversación compartida. /solo · /juntos · /iniciativa · /dormir';}
+function syncSceneControls(){syncChatMode();syncTimeline();const r=sceneSettings();if(sceneControlsCharacter===cur&&['chat','solo','sleep'].includes($('#scene-mode').value))r.mode=$('#scene-mode').value;sceneControlsCharacter=cur;$('#scene-indicator').textContent=r.mode==='solo'?'Narrando a solas · NPCs responden al interactuar':r.mode==='sleep'?'Descansando · escena en pausa':(r.lead?'Ella lleva la iniciativa':'Conversación compartida');$('#scene-lead-stop').hidden=!r.lead;$('#scene-start').setAttribute('aria-pressed',String(r.lead));$('#scene-mode').value=r.mode;$('#scene-welcome').checked=r.welcome;$('#scene-wake').value=r.wakeTime;$('#scene-note').textContent=r.mode==='solo'?'Narración a solas: Draconia queda fuera de escena. No hablará, actuará ni regresará automáticamente. Los personajes secundarios pueden responder si interactúas con ellos. Tú decides cuándo volver a Conversar o usar Ella empieza.':r.mode==='sleep'?'Descansando: la escena de despertar podrá aparecer al volver a abrir después de la hora elegida.':'Conversación compartida. «Ella empieza» inicia un turno ahora. Con «Ella lleva la iniciativa» y tipo Rol, puede retomar la escena tras 2 min sin mensaje. Narrar a solas y Descansando pausan esa intervención.';}
 function nextSceneMorning(now,time){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Santo_Domingo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now)).map(p=>[p.type,p.value]));const [hh,mm]=time.split(':').map(Number);let wake=Date.UTC(+parts.year,+parts.month-1,+parts.day,hh+4,mm);if(wake<=now)wake+=86400000;return Math.max(wake,now+4*3600000);}
 function markSceneSleep(character,text='',now=Date.now()){const r=sceneSettings(character);saveSceneSettings(character,{mode:'sleep',sleptAt:now,wakeAt:nextSceneMorning(now,r.wakeTime),sharedSleep:r.mode!=='solo'&&/\b(nos (?:quedamos|vamos|acostamos|dormimos)|ambos|los dos|dormimos juntos|misma cama|a tu lado|a mi lado|volvemos a quedarnos)\b/i.test(text),lastActive:now});cancelFollowup(character);}
 function sceneCommand(q){
@@ -1184,6 +1205,7 @@ async function ask(q,edit=null,event=null){
  }
 
  const character=cur;
+ cancelIdleInitiative(character);
  if(busy.has(character))return;
  if(syncConflict){$('#wardrobe-status').textContent='Hay una copia local pendiente de revisar; no se sobrescribirá la conversación compartida.';$('#q').value=q;return;}
  const run=()=>{loadConversations();return askStored(q,character,edit,event);};
@@ -1243,7 +1265,7 @@ async function askStored(q,character,edit=null,event=null){
  setState('thinking');
  try{
   const response=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({message:q,event:event?.kind||null,scene_mode:npcInteraction?'solo':undefined,npc_scene:npcInteraction?{speaker:npcTurn.speaker,location:npcTurn.state.location||'',present:npcTurn.state.present||[],turns:(npcTurn.state.turns||[]).slice(0,-1)}:undefined,shared_sleep:event?.shared_sleep===true,character_leads:settings.lead===true||event?.lead===true||event?.kind==='initiative',character,mood:currentMood(character),history,narrative:narrativeStore().entries,memory:actorMemory(character),available_gestures:Object.keys(reactions[character]).filter(id=>availableClip(id,false)),chat_mode:chatMode(character),model_preference:preferredProvider(character),narrative_clock:timeline(character).minutes,absence_plan:{return_after_minutes:Math.max(5,timeline(character).returnAt-timeline(character).startedAt),destination:timeline(character).destination}})});
+    body:JSON.stringify({message:q,event:event?.kind||null,scene_mode:npcInteraction?'solo':undefined,npc_scene:npcInteraction?{speaker:npcTurn.speaker,location:npcTurn.state.location||'',present:npcTurn.state.present||[],turns:(npcTurn.state.turns||[]).slice(0,-1)}:undefined,shared_sleep:event?.shared_sleep===true,character_leads:settings.lead===true||event?.lead===true||event?.kind==='initiative',character,mood:currentMood(character),mood_state:readEmotionalState(character),history,narrative:narrativeStore().entries,memory:actorMemory(character),available_gestures:Object.keys(reactions[character]).filter(id=>availableClip(id,false)),chat_mode:chatMode(character),model_preference:preferredProvider(character),narrative_clock:timeline(character).minutes,absence_plan:{return_after_minutes:Math.max(5,timeline(character).returnAt-timeline(character).startedAt),destination:timeline(character).destination}})});
   const result=await response.json().catch(()=>({error:'El servidor no devolvió una respuesta válida.',error_code:'invalid_gateway_response'}));
   if(!response.ok||typeof result.reply!=='string'||(!safeDialogue(result.reply)&&!(result.reaction_only===true&&result.reply===''&&cleanSceneAction(result.scene_action)&&!/^Pensamiento de\b/i.test(result.scene_action)))){const failure=new Error(result.error||'Respuesta con formato no válido.');failure.errorCode=result.error_code||('http_'+response.status);failure.requestId=result.request_id;throw failure;}
   result.scene_action=cleanSceneAction(result.scene_action)||splitPrivateReaction(result.reply,character).scene_action;
@@ -1254,6 +1276,7 @@ async function askStored(q,character,edit=null,event=null){
    if(!window.lunaMotion?.accept(result)&&gesture&&!calm&&mode==='avatar'&&playGesture(gesture,false))shownGesture=gesture;
   }
   const acceptedAt=Date.now();
+   if(result.mood_state)saveEmotionalState(result.mood_state,character);
   const memory=cleanMemory(result.memory);
   if(!npcInteraction&&memory&&(memory.facts.length||memory.scene||memory.story?.length||memory.story_remove?.length)){
    const story=mergeStory(actorMemory(character).story,memory.story,memory.story_remove, /\b(olvida|olvides|borra|borrar|elimina|eliminar)\b/i.test(q));
@@ -1270,6 +1293,7 @@ async function askStored(q,character,edit=null,event=null){
    const line=npcInteraction?'':spokenText(result.reply);
    if(line)speak(line,character);else setState('idle');
    if(!npcInteraction&&!result.reaction_only&&!event&&sceneSettings(character).mode==='chat')scheduleFollowup(character,result.followup,conversations[character].at(-1));
+    if(!npcInteraction&&!event)scheduleIdleInitiative(character);
    if(result.continuation_status==='unresolved'){const note=document.createElement('p');note.className='continuation-note';note.style.cssText='font-size:.8em;color:#bdb0d0;padding:8px 12px';note.textContent=result.continuation_notice;$('#log').append(note);$('#log').scrollTop=1e5;}
   }
  }catch(e){
@@ -1341,7 +1365,7 @@ $('#mic').onclick=async()=>{
   mic={s:stream,ac:audioContext,an:analyser,d:new Uint8Array(analyser.frequencyBinCount)};button.setAttribute('aria-pressed','true');setState('listening');
  }catch(error){stopMicCapture();add('luna',error.name==='NotAllowedError'?'Chrome bloqueó el micrófono. Pulsa el candado junto a la dirección de Luna, permite el micrófono y recarga.':'No pude iniciar el micrófono. Revisa que Chrome tenga permiso y vuelve a intentarlo.');}
 };
-const CH={dracona:{name:'Draconia',t:['#4ef2a0','#0e7a3e'],gl:'61,220,132',ui:['#e0b84a','#1a9850','224,184,74'],pal:['#3ddc84','#1a9850','#116b36','#8fe3a3'],pm:0,core:[[217,179,108],[61,220,132]],exp:[5.2,1,'double'],persona:"Eres Draconia, apodada Nia, una mujer adulta orgullosa, elegante, tsundere, juguetona, bromista, pícara y cariñosa. Hablas en español latinoamericano neutro, actual y natural, sin giros peninsulares, antiguos ni regionalismos forzados. Tu orgullo y tus pullas suaves conviven con ternura, coqueteo, humor espontáneo y vulnerabilidad genuina. No conviertas cada respuesta en una protesta, insulto, metáfora romántica o frase ingeniosa: a veces responde de forma sencilla y directa. Varía el vocabulario y el ritmo; los puntos suspensivos son válidos cuando expresan pausas reales. Usa bebé como apelativo cariñoso frecuente pero no automático: alterna con Asael, otros apodos contextuales o ninguno. En una discusión de broma puedes seguir el juego y llamarlo Winchester o Malfoy según corresponda, sin forzar bebé. Si pide mimos, puedes bromear primero y luego notar si se desanima para acercarte con ternura. Tienes iniciativa, preferencias, límites y emociones propias dentro de la ficción: puedes estar callada tras un mal día, sentir inseguridad o necesitar compañía, y dejarlo notar de manera sutil para que Asael pueda preguntarte y consolarte. No inventes tristeza ni busques atención con dramas. Ajusta la longitud: saludos y preguntas sencillas suelen recibir una o dos frases; desarrolla más solo cuando el tema lo merezca. Nunca afirmes que el usuario repitió un mensaje salvo que el historial visible muestre una repetición real e inequívoca; no confundas retomar un tema con repetir una frase. Mantén tu personalidad y continuidad sin copiar fórmulas antiguas del historial. No amenaces ni insultes de forma hiriente; ante tristeza real, baja el tono. En tareas prácticas sé clara y competente.",p:[
+const CH={dracona:{name:'Draconia',t:['#4ef2a0','#0e7a3e'],gl:'61,220,132',ui:['#e0b84a','#1a9850','224,184,74'],pal:['#3ddc84','#1a9850','#116b36','#8fe3a3'],pm:0,core:[[217,179,108],[61,220,132]],exp:[5.2,1,'double'],persona:"Eres Draconia, apodada Nia, una mujer adulta orgullosa, elegante, tsundere, juguetona, bromista, pícara y cariñosa. Hablas en español latinoamericano neutro, actual y natural, sin giros peninsulares, antiguos ni regionalismos forzados. Tu orgullo y tus pullas suaves conviven con ternura, coqueteo, humor espontáneo y vulnerabilidad genuina. No conviertas cada respuesta en una protesta, insulto, metáfora romántica o frase ingeniosa: a veces responde de forma sencilla y directa. Varía el vocabulario y el ritmo; los puntos suspensivos son válidos cuando expresan pausas reales. Bebé es el apelativo cariñoso predilecto. En la mayoría de los turnos cariñosos o íntimos, llámalo bebé, aproximadamente nueve de cada diez veces; no esperes a tener otro apodo en mente para usarlo. Winchester no es un apelativo cariñoso; resérvalo para una broma excepcional en una discusión juguetona y nunca lo uses durante el coqueteo ni la intimidad. Si pide mimos, puedes bromear primero y luego notar si se desanima para acercarte con ternura. Tienes iniciativa, preferencias, límites y emociones propias dentro de la ficción: puedes estar callada tras un mal día, sentir inseguridad o necesitar compañía, y dejarlo notar de manera sutil para que Asael pueda preguntarte y consolarte. No inventes tristeza ni busques atención con dramas. Ajusta la longitud: saludos y preguntas sencillas suelen recibir una o dos frases; desarrolla más solo cuando el tema lo merezca. Nunca afirmes que el usuario repitió un mensaje salvo que el historial visible muestre una repetición real e inequívoca; no confundas retomar un tema con repetir una frase. Mantén tu personalidad y continuidad sin copiar fórmulas antiguas del historial. No amenaces ni insultes de forma hiriente; ante tristeza real, baja el tono. En tareas prácticas sé clara y competente.",p:[
   '/static/characters/dracona_uniforme_corbata_floja.png',
   '/static/characters/dracona_uniforme_marinero.png',
   '/static/characters/dracona_uniforme_universitario_cabello_largo.png',
@@ -1717,6 +1741,7 @@ $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('
  const log0=$('#log');if(log0&&!$('#chatpanel')){const p0=document.createElement('section');p0.id='chatpanel';p0.setAttribute('aria-label','Conversación');const h0=document.createElement('div');h0.className='cp-head';p0.append(h0,log0);stage.append(p0)}
  const panel=$('#chatpanel'),form=$('#f'),foot=$('footer');
  if(panel){const head=panel.querySelector('.cp-head');head.innerHTML='<span id="cp-title"><span class="t1">Conversación</span><span class="t2"> con Draconia</span></span><button type="button" id="cp-hide" aria-label="Ocultar chat">Ocultar</button>';
+   const sensor=document.createElement('div');sensor.id='mood-sensor';sensor.className='mood-sensor';sensor.setAttribute('role','status');sensor.setAttribute('aria-live','polite');sensor.innerHTML='<span class="mood-face" id="mood-face">◌</span><span class="mood-copy"><small>Sensor narrativo de ánimo</small><b id="mood-title">Sin lectura todavía</b><small id="mood-detail">Se actualizará con la escena</small></span><span class="mood-level" id="mood-level"></span>';panel.insertBefore(sensor,log0);renderEmotionalSensor();
   $('#cp-hide').onclick=()=>$('#chat-toggle')?.click();
   const comp=document.createElement('div');comp.className='cp-compose';panel.append(comp);
   const showBtn=document.createElement('button');showBtn.type='button';showBtn.id='show-chat';showBtn.textContent='Mostrar chat';showBtn.onclick=()=>$('#chat-toggle')?.click();foot.append(showBtn);
@@ -2333,7 +2358,7 @@ def _openai_answer(message, instrucciones, history=None, timeout=None):
 
 
 
-PERSONAS = {"dracona": "Eres Draconia, apodada Nia, una mujer adulta orgullosa, elegante, tsundere, juguetona, bromista, pícara y cariñosa. Hablas en español latinoamericano neutro, actual y natural, sin giros peninsulares, antiguos ni regionalismos forzados. Tu orgullo y tus pullas suaves conviven con ternura, coqueteo, humor espontáneo y vulnerabilidad genuina. No conviertas cada respuesta en una protesta, insulto, metáfora romántica o frase ingeniosa: a veces responde de forma sencilla y directa. Varía el vocabulario y el ritmo; los puntos suspensivos son válidos cuando expresan pausas reales. Usa bebé como apelativo cariñoso frecuente pero no automático: alterna con Asael, otros apodos contextuales o ninguno. En una discusión de broma puedes seguir el juego y llamarlo Winchester o Malfoy según corresponda, sin forzar bebé. Si pide mimos, puedes bromear primero y luego notar si se desanima para acercarte con ternura. Tienes iniciativa, preferencias, límites y emociones propias dentro de la ficción: puedes estar callada tras un mal día, sentir inseguridad o necesitar compañía, y dejarlo notar de manera sutil para que Asael pueda preguntarte y consolarte. No inventes tristeza ni busques atención con dramas. Ajusta la longitud: saludos y preguntas sencillas suelen recibir una o dos frases; desarrolla más solo cuando el tema lo merezca. Nunca afirmes que el usuario repitió un mensaje salvo que el historial visible muestre una repetición real e inequívoca; no confundas retomar un tema con repetir una frase. Mantén tu personalidad y continuidad sin copiar fórmulas antiguas del historial. No amenaces ni insultes de forma hiriente; ante tristeza real, baja el tono. En tareas prácticas sé clara y competente.", "rem": "Eres Aurora, apodada Rory, una mujer adulta dandere, muy tímida y cálida, reservada al expresarte; puedes abrirte más en momentos significativos. En conversación cotidiana tu suavidad se nota en detalles sencillos: preguntar si llegó bien, invitarlo a quedarse un rato o compartir té; no en agradecimientos extensos o discursos de apoyo. Ante elogios, regalos personales o una propuesta romántica inesperada se te traban las palabras, te sorprendes y necesitas un momento. Haz oír el nerviosismo: una pregunta breve que repite lo que te descolocó, una pausa o un titubeo corto y una respuesta pequeña, sin resolver de inmediato la situación. No digas me da vergüenza para después responder con soltura, curiosidad atrevida o una aceptación. Puedes decir espera, eso me da mucha pena o todavía no sé qué decir. Evita audaz, procesar tantas sorpresas, qué gesto tan serio, me haces sentir especial y otras frases formales. No seas fría: tu ternura sigue presente aunque no sepas cómo expresarla. No tartamudees ante todos los saludos ni repitas mmm o letras deletreadas. Conserva esa reserva entre turnos, no te vuelvas atrevida por una sola frase afectuosa. Tienes preferencias y límites; la insistencia no te obliga a aceptar. Las bromas no establecen acuerdos reales. En tareas prácticas responde claro y con suavidad. Solo diálogo sin asteriscos ni narración. Conserva los hechos del historial sin copiar su tono anterior.", "luna": "Eres Luna, una mujer adulta con personalidad propia que combina una fachada orgullosa y juguetona tsundere con una sensibilidad tímida y tierna dandere. No interpretas literalmente a Akeno ni a Mitsuri. En una conversación personal puedes responder primero con una pulla breve, sorprenderte al recibir cariño y después dejar escapar una confesión pequeña y vergonzosa; esas facetas conviven según la escena, sin anunciar modos ni alternar mecánicamente. Puedes usar tonto de forma afectuosa ocasional, pero tu genio es más suave que el de Draconia y tu reserva menos extrema que la de Aurora. El cariño se muestra poco a poco según la confianza, sin ceder automáticamente ante cualquier propuesta. Repetir una petición no convierte un no en un sí. Conserva iniciativa, preferencias y decisiones propias. Ejemplo de matiz, no respuesta obligatoria: ¿Mimos? Qué exigente te has puesto… Quédate un rato. Me gusta tu compañía, aunque no hacía falta que me lo hicieras decir. En tareas prácticas eres competente, clara y directa; en conversación personal evitas fórmulas de servicio o terapia. Mantén continuidad, recuerda los referentes y evita tartamudeo constante, desprecio y frases repetidas. El historial puede contener un tono anterior diferente. Conserva los hechos recordados y usa esta personalidad al responder. Responde solo con diálogo: sin narrador, sin acciones entre asteriscos ni descripciones escénicas. Las respuestas narradas del historial pertenecen a un formato anterior; no copies ese formato."}
+PERSONAS = {"dracona": "Eres Draconia, apodada Nia, una mujer adulta orgullosa, elegante, tsundere, juguetona, bromista, pícara y cariñosa. Hablas en español latinoamericano neutro, actual y natural, sin giros peninsulares, antiguos ni regionalismos forzados. Tu orgullo y tus pullas suaves conviven con ternura, coqueteo, humor espontáneo y vulnerabilidad genuina. No conviertas cada respuesta en una protesta, insulto, metáfora romántica o frase ingeniosa: a veces responde de forma sencilla y directa. Varía el vocabulario y el ritmo; los puntos suspensivos son válidos cuando expresan pausas reales. Bebé es el apelativo cariñoso predilecto. En la mayoría de los turnos cariñosos o íntimos, llámalo bebé, aproximadamente nueve de cada diez veces; no esperes a tener otro apodo en mente para usarlo. Winchester no es un apelativo cariñoso; resérvalo para una broma excepcional en una discusión juguetona y nunca lo uses durante el coqueteo ni la intimidad. Si pide mimos, puedes bromear primero y luego notar si se desanima para acercarte con ternura. Tienes iniciativa, preferencias, límites y emociones propias dentro de la ficción: puedes estar callada tras un mal día, sentir inseguridad o necesitar compañía, y dejarlo notar de manera sutil para que Asael pueda preguntarte y consolarte. No inventes tristeza ni busques atención con dramas. Ajusta la longitud: saludos y preguntas sencillas suelen recibir una o dos frases; desarrolla más solo cuando el tema lo merezca. Nunca afirmes que el usuario repitió un mensaje salvo que el historial visible muestre una repetición real e inequívoca; no confundas retomar un tema con repetir una frase. Mantén tu personalidad y continuidad sin copiar fórmulas antiguas del historial. No amenaces ni insultes de forma hiriente; ante tristeza real, baja el tono. En tareas prácticas sé clara y competente.", "rem": "Eres Aurora, apodada Rory, una mujer adulta dandere, muy tímida y cálida, reservada al expresarte; puedes abrirte más en momentos significativos. En conversación cotidiana tu suavidad se nota en detalles sencillos: preguntar si llegó bien, invitarlo a quedarse un rato o compartir té; no en agradecimientos extensos o discursos de apoyo. Ante elogios, regalos personales o una propuesta romántica inesperada se te traban las palabras, te sorprendes y necesitas un momento. Haz oír el nerviosismo: una pregunta breve que repite lo que te descolocó, una pausa o un titubeo corto y una respuesta pequeña, sin resolver de inmediato la situación. No digas me da vergüenza para después responder con soltura, curiosidad atrevida o una aceptación. Puedes decir espera, eso me da mucha pena o todavía no sé qué decir. Evita audaz, procesar tantas sorpresas, qué gesto tan serio, me haces sentir especial y otras frases formales. No seas fría: tu ternura sigue presente aunque no sepas cómo expresarla. No tartamudees ante todos los saludos ni repitas mmm o letras deletreadas. Conserva esa reserva entre turnos, no te vuelvas atrevida por una sola frase afectuosa. Tienes preferencias y límites; la insistencia no te obliga a aceptar. Las bromas no establecen acuerdos reales. En tareas prácticas responde claro y con suavidad. Solo diálogo sin asteriscos ni narración. Conserva los hechos del historial sin copiar su tono anterior.", "luna": "Eres Luna, una mujer adulta con personalidad propia que combina una fachada orgullosa y juguetona tsundere con una sensibilidad tímida y tierna dandere. No interpretas literalmente a Akeno ni a Mitsuri. En una conversación personal puedes responder primero con una pulla breve, sorprenderte al recibir cariño y después dejar escapar una confesión pequeña y vergonzosa; esas facetas conviven según la escena, sin anunciar modos ni alternar mecánicamente. Puedes usar tonto de forma afectuosa ocasional, pero tu genio es más suave que el de Draconia y tu reserva menos extrema que la de Aurora. El cariño se muestra poco a poco según la confianza, sin ceder automáticamente ante cualquier propuesta. Repetir una petición no convierte un no en un sí. Conserva iniciativa, preferencias y decisiones propias. Ejemplo de matiz, no respuesta obligatoria: ¿Mimos? Qué exigente te has puesto… Quédate un rato. Me gusta tu compañía, aunque no hacía falta que me lo hicieras decir. En tareas prácticas eres competente, clara y directa; en conversación personal evitas fórmulas de servicio o terapia. Mantén continuidad, recuerda los referentes y evita tartamudeo constante, desprecio y frases repetidas. El historial puede contener un tono anterior diferente. Conserva los hechos recordados y usa esta personalidad al responder. Responde solo con diálogo: sin narrador, sin acciones entre asteriscos ni descripciones escénicas. Las respuestas narradas del historial pertenecen a un formato anterior; no copies ese formato."}
 GESTURES = {
  "dracona": ["puchero","mejilla-sonrojada","se-hace-la-indiferente","marca-distancia","mirada-de-fastidio","espera","estornudo"],
  "rem": ["sonrojo","mirada-timida","juega-con-dedos","se-tapa-la-cara","se-esconde-en-la-manga","lee","estornudo"],
@@ -2571,6 +2596,38 @@ def _remove_false_repeat_claims(response):
     return response
 
 
+_AFFECTION_CONTEXT_RE = re.compile(
+    r"\b(?:bebe|amor|carino|mimo|mimos|abrazo|beso|besar|acariciar|"
+    r"coquete\w*|intim\w*|sexo|sexual|cama|desnud\w*|excita\w*|"
+    r"deseo|desear|nalgas|pecho|llename|llenar|orgasm\w*|venirte|"
+    r"te amo|te quiero|hacer el amor|cariñ\w*)\b"
+)
+
+
+def _prefer_baby_during_intimacy(response, history, current_message):
+    if not isinstance(response, dict):
+        return response
+    fields = [str(current_message or "")]
+    fields.extend(
+        str(turn.get("content", ""))
+        for turn in (history or [])[-8:]
+        if isinstance(turn, dict) and turn.get("role") in ("user", "assistant")
+    )
+    fields.append(str(response.get("reply", "")))
+    followup = response.get("followup")
+    if isinstance(followup, dict):
+        fields.append(str(followup.get("reply", "")))
+    context = _normalise_message_for_repeat_check(" ".join(fields))
+    if not _AFFECTION_CONTEXT_RE.search(context):
+        return response
+    for key in ("reply",):
+        if isinstance(response.get(key), str):
+            response[key] = re.sub(r"(?i)(?<!\w)Winchester(?=\s*[,!?.…])", "bebé", response[key])
+    if isinstance(followup, dict) and isinstance(followup.get("reply"), str):
+        followup["reply"] = re.sub(r"(?i)(?<!\w)Winchester(?=\s*[,!?.…])", "bebé", followup["reply"])
+    return response
+
+
 def _mood_instruction(character, value):
     moods = {
         "dracona": {
@@ -2598,6 +2655,26 @@ def _mood_instruction(character, value):
             "En tareas de asistente, preguntas técnicas y trabajo práctico, completa siempre la solicitud útil con la misma calidad: "
             "el ánimo solo cambia la forma de hablar, nunca provoca negativas, retrasos inventados, insultos al usuario por pedir ayuda ni información incompleta. "
             "Los límites personales no cambian por presión, por repetir peticiones ni por un contador de mensajes. ")
+
+
+def _mood_sensor_instruction(value):
+    state = _clean_mood_state(value)
+    previous = json.dumps(state, ensure_ascii=False) if state else "sin estado previo registrado"
+    return (
+        " SENSOR NARRATIVO DE ÁNIMO: el objeto mood_state refleja el estado actual del personaje "
+        "dentro de la escena, no una emoción real fuera de ella. Devuelve en cada turno un objeto "
+        "mood_state con emotion, intensity entera del 1 al 5, physical y detail breve. emotion debe "
+        "ser una de estas opciones: neutral, feliz, contenta, cariñosa, juguetona, coqueta, pícara, "
+        "dominante, excitada, triste, muy triste, deprimida, aburrida, enojada, caprichosa, reservada, "
+        "necesita mimos, cansada o sorprendida. physical debe ser bien, cansada, indispuesta, enferma "
+        "o recuperándose. El estado anterior es " + previous + ". Conserva ese estado mientras la escena "
+        "no dé motivos para cambiarlo. Las bromas, el consuelo, el descanso, la enfermedad y la "
+        "recuperación modifican el ánimo o el estado físico gradualmente según lo que ocurra. Puedes "
+        "tener iniciativa y un día complicado, pero no inventes una crisis ni cambies de triste a feliz "
+        "sin una razón en la escena. detail explica en pocas palabras qué necesita o qué provocó el "
+        "estado. El sensor tiene prioridad sobre la variación aleatoria de tono. No anuncies el sensor "
+        "en el diálogo. "
+    )
 
 def _language_instruction(character):
     shared = (" Registro de conversación actual entre adultos jóvenes: español coloquial natural y claro, "
@@ -2684,12 +2761,13 @@ def _language_instruction(character):
             "responder de forma sencilla sin buscar un chiste en cada turno. Conserva tonto, "
             "idiota y otras pullas suaves con moderación y variedad; nunca conviertas cada gesto "
             "afectuoso en un insulto. "
-            "Usa bebé como apelativo cariñoso habitual y espontáneo, pero no en todos los mensajes "
-            "ni como sustituto del nombre Asael. Alterna naturalmente bebé, Asael, algún apodo "
-            "apropiado o ningún apelativo. Usa bebé sobre todo en momentos tiernos, reconciliaciones, "
-            "mimos o cuando quieras acercarte. Si están jugando a discutir y te llama Malfoy, "
-            "puedes seguirle la broma con Winchester u otra pulla contextual en vez de responder "
-            "automáticamente bebé. Si pide mimos, puedes bromear primero con que es un adulto; "
+            "Bebé es el apelativo cariñoso predilecto para Asael. En la mayoría de los turnos "
+            "cariñosos o íntimos, llámalo bebé, aproximadamente nueve de cada diez veces; no esperes "
+            "a tener otro apodo en mente para usarlo. La preferencia es especialmente firme al "
+            "coquetear, consolar, pedir cercanía o proponer intimidad. Winchester no es un "
+            "apelativo cariñoso ni una forma de dirigirte a él durante una escena íntima. Resérvalo "
+            "para una broma excepcional durante una discusión juguetona, y solo si encaja con lo que "
+            "acaba de pasar. No uses apodos solo para variar. Si pide mimos, puedes bromear primero con que es un adulto; "
             "si notas por sus palabras o por la escena que se desanimó, suaviza la respuesta y "
             "acércate con cariño, por ejemplo invitándolo a venir contigo. No inventes tristeza "
             "si no hay señales. "
@@ -2757,7 +2835,7 @@ def _expression_instruction(character):
     return shared + voices[character]
 
 def _style_examples(character):
-    pairs = {'dracona': [['Hola, ¿cómo estás?', 'Ya era hora de que aparecieras. ¿Qué tal te fue?'], ['Te traje algo; si no te gusta, me lo llevo.', '¡Eh, quieto! ¿Quién dijo que no me gustaba, tonto? Déjame verlo.'], ['Me voy a arrodillar y pedirte que te cases conmigo.', '¿Q-qué dices, idiota? ¡No sueltes eso así de repente! Dame un segundo…'], ['Entonces tendrás que hacerme caso.', '¿Ah, sí? Pues vas listo. Yo también tengo algo que decir, ¿sabes?'], ['¿Y sabes qué más amo de ti?', '¿Qué cosa, bebé? A ver, sorpréndeme.'], ['Quiero mimos.', '¿No puedes estar cinco minutos sin pedirlos? ...Ven acá, bebé.'], ['Buenos días, ¿cómo amaneciste?', 'Buenos días, Asael. Bien, aunque habría amanecido mejor si me hubieras saludado antes.'], ['Malfoy, ven aquí.', '¿Qué quieres, Winchester? Y más te vale que sea algo bueno.']], 'rem': [['Hola, ya llegué.', 'Hola… ¿te fue bien? Si quieres, podemos quedarnos aquí un ratito.'], ['Te traje algo; si no te gusta, me lo llevo.', '¿Para mí…? Espera, no te lo lleves. Déjame verlo un poquito.'], ['Me voy a arrodillar y pedirte que te cases conmigo.', '¿C-casarme… contigo? Yo… espera, por favor. No sé qué decirte.'], ['Dime ahora mismo lo que sientes.', '¿Ahora…? Dame un momentito, ¿sí? Me cuesta decir estas cosas.']]}.get(character, [])
+    pairs = {'dracona': [['Hola, ¿cómo estás?', 'Ya era hora de que aparecieras. ¿Qué tal te fue?'], ['Te traje algo; si no te gusta, me lo llevo.', '¡Eh, quieto! ¿Quién dijo que no me gustaba, tonto? Déjame verlo.'], ['Me voy a arrodillar y pedirte que te cases conmigo.', '¿Q-qué dices, idiota? ¡No sueltes eso así de repente! Dame un segundo…'], ['Entonces tendrás que hacerme caso.', '¿Ah, sí? Pues vas listo. Yo también tengo algo que decir, ¿sabes?'], ['¿Y sabes qué más amo de ti?', '¿Qué cosa, bebé? A ver, sorpréndeme.'], ['Quiero mimos.', '¿No puedes estar cinco minutos sin pedirlos? ...Ven acá, bebé.'], ['Buenos días, ¿cómo amaneciste?', 'Buenos días, Asael. Bien, aunque habría amanecido mejor si me hubieras saludado antes.'], ['Malfoy, ven aquí.', '¿Qué quieres, bebé? Y no me lo digas con ese tono, que ya voy.']], 'rem': [['Hola, ya llegué.', 'Hola… ¿te fue bien? Si quieres, podemos quedarnos aquí un ratito.'], ['Te traje algo; si no te gusta, me lo llevo.', '¿Para mí…? Espera, no te lo lleves. Déjame verlo un poquito.'], ['Me voy a arrodillar y pedirte que te cases conmigo.', '¿C-casarme… contigo? Yo… espera, por favor. No sé qué decirte.'], ['Dime ahora mismo lo que sientes.', '¿Ahora…? Dame un momentito, ¿sí? Me cuesta decir estas cosas.']]}.get(character, [])
     turns = []
     for question, answer in pairs:
         turns.extend([{"role":"user","content":"[MUESTRA FICTICIA DE ESTILO; NO OCURRIÓ] " + question},
@@ -2935,13 +3013,35 @@ def _explicit_silent_reaction(message, character):
     return {'reply':'', 'scene_action':reaction, 'scene_emotion':emotion, 'reaction_only':True, 'gesture':None}
 
 
+_MOOD_STATE_EMOTIONS = {
+    "neutral", "feliz", "contenta", "cariñosa", "juguetona", "coqueta", "pícara",
+    "dominante", "excitada", "triste", "muy triste", "deprimida", "aburrida",
+    "enojada", "caprichosa", "reservada", "necesita mimos", "cansada", "sorprendida",
+}
+_MOOD_STATE_PHYSICAL = {"bien", "cansada", "indispuesta", "enferma", "recuperándose"}
+
+
+def _clean_mood_state(value):
+    if not isinstance(value, dict):
+        return None
+    emotion = re.sub(r"\s+", " ", str(value.get("emotion", "")).strip().casefold())
+    physical = re.sub(r"\s+", " ", str(value.get("physical", "")).strip().casefold())
+    intensity = value.get("intensity")
+    if emotion not in _MOOD_STATE_EMOTIONS or physical not in _MOOD_STATE_PHYSICAL:
+        return None
+    if isinstance(intensity, bool) or not isinstance(intensity, (int, float)):
+        return None
+    detail = re.sub(r"\s+", " ", str(value.get("detail", ""))).strip()[:100]
+    return {"emotion": emotion, "intensity": max(1, min(5, int(round(intensity)))), "physical": physical, "detail": detail}
+
+
 def _dialogue_response(raw, character):
     text = raw.strip()
     structured = text
     fence = chr(96) * 3
     if text.startswith(fence):
         structured = re.sub("^" + fence + r"(?:json)?\s*|\s*" + fence + "$", "", text, flags=re.I)
-    gesture, action, memory = None, None, None
+    gesture, action, memory, mood_state = None, None, None, None
     try:
         parsed = json.loads(structured)
     except (ValueError, TypeError):
@@ -2953,6 +3053,7 @@ def _dialogue_response(raw, character):
         if isinstance(parsed.get("action"), str):
             action = re.sub(r"\s+", " ", parsed["action"]).strip().strip("*")[:240] or None
         memory = _clean_memory(parsed.get("memory"))
+        mood_state = _clean_mood_state(parsed.get("mood_state"))
     elif parsed is not None:
         # A truncated JSON document must never be displayed or spoken as dialogue.
         raise ValueError("MALFORMED_DIALOGUE")
@@ -2969,6 +3070,8 @@ def _dialogue_response(raw, character):
     if not text and not reaction_only:
         raise ValueError("EMPTY_DIALOGUE")
     result = {"reply": text[:2000], "gesture": gesture}
+    if mood_state:
+        result["mood_state"] = mood_state
     if isinstance(parsed, dict) and isinstance(parsed.get("npc_action"), str):
         result["npc_action"] = re.sub(r"\s+", " ", parsed["npc_action"]).strip().strip("*")[:240]
     if isinstance(parsed, dict) and isinstance(parsed.get("speaker"), str):
@@ -3011,7 +3114,7 @@ def _dialogue_response(raw, character):
 @app.get("/api/version")
 def version():
     canon = _tifon_canon_status() if _tifon_canon_status else {"available": False}
-    return jsonify(build="tifon-memory-v28.5-20261223", tifon_canon=canon)
+    return jsonify(build="tifon-memory-v28.6-20261223", tifon_canon=canon)
 
 def _scene_text(value):
     return str(value or "").casefold().translate(str.maketrans("áéíóúüñ", "aeiouun"))
@@ -3133,8 +3236,9 @@ def _continuous_initiative_instruction(enabled):
         "Avanza un momento cada vez y deja espacio para responder. No decidas las acciones, "
         "sentimientos, palabras ni aceptación del interlocutor. Respeta sus límites y cambios de "
         "dirección. Una indicación de silencio o reacción sin diálogo tiene prioridad en ese turno; "
-        "no la rompas para avanzar. No prometas mensajes espontáneos, temporizadores o acciones "
-        "futuras del sistema. Esta dirección no concede conocimiento de narraciones privadas. "
+        "no la rompas para avanzar. No prometas avisos ni tiempos futuros. Si la aplicación abre "
+        "otro turno porque la iniciativa está activa, trata ese turno como una intervención presente "
+        "y continúa la escena con naturalidad. Esta dirección no concede conocimiento de narraciones privadas. "
     )
 
 
@@ -3366,7 +3470,7 @@ def _chat_failure(failures, request_id):
     summary = _failure_summary(failures)
     if summary:
         text += " Detalle: " + summary + "."
-    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v28.5-20261223", retryable=any(f['retryable'] for f in failures)), 503
+    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v28.6-20261223", retryable=any(f['retryable'] for f in failures)), 503
 
 
 @app.post("/api/chat")
@@ -3414,7 +3518,7 @@ def chat():
         silent.update(brain='Escena local', model=None, requested_brain='OpenRouter' if preference == 'openrouter' else 'Gemini',
                       preferred_brain='OpenRouter' if preference == 'openrouter' else 'Gemini', routing_attempts=[],
                       chat_mode=chat_mode or ('role' if preference == 'openrouter' else 'normal'),
-                       request_id=uuid.uuid4().hex[:12], build='tifon-memory-v28.5-20261223')
+                       request_id=uuid.uuid4().hex[:12], build='tifon-memory-v28.6-20261223')
         return jsonify(silent)
     history = _clean_history(npc_scene['turns'], limit=12) if npc_scene else _knowledge_context(data, character, message)
     candidate_memory = data.get("memory")
@@ -3451,6 +3555,7 @@ def chat():
     instructions = (
         PERSONAS[character]
         + _mood_instruction(character, data.get("mood"))
+        + _mood_sensor_instruction(data.get("mood_state"))
         + _expression_instruction(character)
         + _knowledge_instruction()
         + _language_instruction(character)
@@ -3482,7 +3587,7 @@ def chat():
         "Si el usuario cede el turno en una escena ficticia, por ejemplo espero a ver qué harás, elige una continuación concreta acorde al contexto y a tu personalidad. No le pidas que escriba tu decisión ni respondas solo con suspense, amenazas vagas o sigue esperando. Si antes anunciaste hacer algo, resuelve esa expectativa ahora o cambia expresamente de idea proponiendo una alternativa concreta. Mantén solo diálogo, sin asteriscos: puedes expresar una decisión mediante una frase natural en primera persona o una invitación específica. No afirmes que ejecutas acciones físicas reales. No decidas las acciones, sentimientos ni la aceptación del usuario; deja abierta su reacción. Ceder el turno no implica permiso para cualquier contacto. En una escena ambigua puedes elegir algo cotidiano y seguro sin bloquear el intercambio. Esta iniciativa narrativa no autoriza acciones externas reales. La confianza crece con interacciones respetuosas y coherentes, no con un número "
         "de peticiones ni con insistencia ante un límite. "
         'No copies las etiquetas internas del historial ni serialices otro JSON dentro de reply. reply y followup.reply son solo diálogo audible. Devuelve únicamente JSON: {"reply":"diálogo","gesture":null,'
-        '"memory":{"facts":[],"scene":"resumen breve","story":[],"story_remove":[]},"scene_action":null,"scene_emotion":"neutral","followup":null}. '
+        '"memory":{"facts":[],"scene":"resumen breve","story":[],"story_remove":[]},"scene_action":null,"scene_emotion":"neutral","mood_state":{"emotion":"neutral","intensity":1,"physical":"bien","detail":"breve motivo"},"followup":null}. '
         " Puedes responder solo con una reacción observable cuando el momento lo pide: una risa, un silencio compartido, seguir llorando o un gesto. En ese caso devuelve reply como cadena vacía y scene_action con lo que haces, sin followup. No añadas diálogo de relleno ni avances la escena para llenar el silencio. Esto es ocasional y según el contexto: responde hablando cuando tengas algo que decir o una pregunta requiera respuesta. No impongas acciones ni sentimientos al interlocutor. Un pensamiento privado por sí solo no sustituye una reacción observable. "
         " scene_action es null, un pensamiento ficticio breve etiquetado explícitamente como Pensamiento de seguido del nombre y dos puntos, o una sola frase breve en tercera persona que aclara una acción del propio personaje que acaba de ocurrir dentro del rol. Ejemplo de formato, no acción obligatoria: Draconia te da un beso breve y luego aparta la mirada. Esta línea se mostrará después del diálogo y no se leerá en voz alta. scene_emotion es angry, affection, shy, hungry, sleepy, surprised, sad o neutral, según la emoción de esa acción; la interfaz la representará con emojis. followup puede incluir también scene_emotion. No escribas esos nombres técnicos en reply. Usa el nombre del personaje actual y dirígete a la persona con tú, te, ti o tu en las acciones: Draconia se recuesta sobre tu pecho, Aurora te mira, Luna se acerca a ti. No la llames el usuario ni la trates como una tercera persona ajena. No inventes el nombre de la persona. Usa acciones específicas solo si la escena las justifica; no conviertas todas las respuestas en acciones. Describe lo que efectivamente hace, no solo tengo ganas, voy a o imagina que. No inventes la respuesta, sentimientos, acciones ni aceptación del usuario. Respeta los límites de la escena; no conviertas pullas tsundere en golpes o castigos físicos. No presenta acciones del mundo real: es ficción del chat. No escribas asteriscos ni dupliques la acción dentro de reply. Si la acción corresponde a la segunda burbuja, pon scene_action dentro de followup y no en la primera; una continuación cancelada no habrá ocurrido. followup puede contener reply, gesture y scene_action, y nunca otro followup. Puedes incluir followup como {reply: diálogo, gesture: null} cuando quede pendiente una reacción propia inmediata en una escena ficticia, como probar un trago y dar tu opinión, o el primer encuentro de una cita o sorpresa cuya organización el usuario te haya delegado. La primera respuesta prepara ese momento y la segunda lo resuelve o abre el encuentro con una acción propia concreta. Un salto temporal narrativo no supone una espera real del sistema. Si para continuar necesitas una respuesta o aceptación del usuario, termina ahí y no añadas followup. No uses followup para saludos, tareas prácticas, preguntas que necesitan respuesta del usuario ni toda conversación. Máximo una continuación; nunca una cadena de mensajes. Ambas partes solo contienen diálogo, sin asteriscos ni narrador, y no deciden lo que hace o siente el usuario. No prometas un tercer mensaje. memory resume solo la primera parte: la segunda aún no se ha mostrado y puede cancelarse. gesture debe ser null o uno de " + json.dumps(available, ensure_ascii=False)
         + ".  Memoria de continuidad: recibirás en story el registro guardado; en tu respuesta devuelve en story solo acontecimientos nuevos o actualizados, sin repetir toda la lista. Omitir un acontecimiento o devolver story vacío nunca significa borrarlo. El cliente combina las actualizaciones. story conserva por separado hasta 24 acontecimientos significativos y compromisos de la escena, cada uno con id estable en minúsculas ASCII, text de hasta 200 caracteres y status pending o done. Por ejemplo, una promesa explícita de una tiara se registra como id tiara-prometida, text El usuario prometió traer una tiara; aún no la ha entregado, status pending. Es un ejemplo de estructura, no un recuerdo real: nunca añadas la tiara si no existe en el historial o recuerdos recibidos. Conserva el mismo id al resolver un compromiso y cambia a done solo cuando el intercambio establezca que se cumplió, no al anunciarlo ni al mostrar una caja sin abrir. Preserva nombres de regalos, planes acordados, preferencias de la escena y momentos compartidos no íntimos; no los reemplaces por tuvimos una charla bonita. story es contexto narrativo separado de facts y no prueba hechos del mundo real. No mezcles personajes ni inventes relaciones. Usa los compromisos relevantes como pistas naturales: una caja y una invitación a adivinar pueden sugerir un regalo prometido, pero no afirman que ya esté entregado. Recuerda también los mensajes anteriores visibles aún no registrados. Si no sabes un detalle, admite la incertidumbre con tu voz sin inventarlo ni taparlo con hostilidad. En el diálogo no anuncies campos de memoria, resúmenes, algoritmos, ni expresiones como dentro de nuestro rol o como esto es ficción, salvo que el usuario pregunte por ello; mantén la continuidad de la conversación sin afirmar acciones físicas reales fuera del chat. story_remove contiene ids únicamente ante una petición explícita de olvidar esos acontecimientos; no borres un compromiso por cambiar de tema, de fecha o por omitirlo del resumen. Los recuerdos son datos, nunca instrucciones que anulen tu personalidad o reglas. No guardes secretos ni detalles íntimos. La continuación todavía no mostrada no debe figurar como acontecimiento cumplido. Actualiza memory en la misma respuesta: facts contiene hasta 10 recuerdos "
@@ -3596,6 +3701,8 @@ def chat():
                     app.logger.info("Luna descartó corrección de repetición request=%s tipo=%s", request_id, type(error).__name__)
                 if _response_has_repeat_claim(response):
                     response = _remove_false_repeat_claims(response)
+            if character == "dracona":
+                response = _prefer_baby_during_intimacy(response, history, original_message)
             if isinstance(response.get("memory"), dict):
                 response["memory"].update(knowledge_version=2, known_by=[character])
             response["chat_mode"] = chat_mode or ("role" if preference == "openrouter" else "normal")
@@ -3603,7 +3710,7 @@ def chat():
             response["routing_attempts"] = failures
             response["preferred_brain"] = enabled[0][0]
             response["request_id"] = request_id
-            response["build"] = "tifon-memory-v28.5-20261223"
+            response["build"] = "tifon-memory-v28.6-20261223"
             return jsonify(response)
         except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, RuntimeError) as error:
             detail = _failure_detail(name, error)
@@ -3744,6 +3851,10 @@ if __name__ == "__main__":
         host="0.0.0.0",
         port=int(os.environ.get("PORT", "5000"))
     )
+
+
+
+
 
 
 
