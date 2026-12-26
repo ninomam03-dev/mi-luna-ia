@@ -35,7 +35,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v29.3-composerfix-20261223">
+<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v29.4-submitfix-20261223">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1216,7 +1216,7 @@ async function ask(q,edit=null,event=null){
  const run=()=>{loadConversations();return askStored(q,character,edit,event);};
  if(navigator.locks){
   return navigator.locks.request(chatLockName,{ifAvailable:true},lock=>{
-   if(!lock){$('#wardrobe-status').textContent='Hay una respuesta en curso en otra ventana. Espera a que termine.';if(character===cur)$('#q').value=q;return;}
+   if(!lock){const notice='Hay una respuesta en curso en otra pestaña. Espera a que termine y vuelve a enviar el mensaje.';$('#wardrobe-status').textContent=notice;if(character===cur){$('#q').value=q;$('#scene-indicator').textContent=notice;}return;}
    return run();
   });
  }
@@ -1327,10 +1327,13 @@ setInterval(syncRhythm,1000);setTimeout(syncRhythm,0);
 
 $('#f').onsubmit=e=>{
  e.preventDefault();
+ if(mic||speechRecognizer)stopMicCapture();
  const q=$('#q').value.trim();
- if(!q||busy.has(cur))return;
+ if(!q)return;
+ if(busy.has(cur)){$('#scene-indicator').textContent='La respuesta anterior sigue en curso. Espera a que termine antes de enviar otro mensaje.';return;}
  if(rhythmDraft().holding){collectRhythm();return;}
  $('#q').value='';
+ $('#scene-indicator').textContent='Enviando tu mensaje…';
  ask(q);
 };
 let speechRecognizer=null,micBaseText='';
