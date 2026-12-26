@@ -35,7 +35,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v29.2-20261223">
+<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v29.3-composerfix-20261223">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -383,7 +383,9 @@ footer #eq{display:none}
 #narrative-note{order:10;flex:1 0 100%;border:0!important;border-top:1px solid rgba(224,184,74,.2)!important;border-radius:0!important;background:none!important;padding:8px 4px 0!important;margin-top:2px!important;font-size:12px!important;color:#e6dcc4!important}
 #narrative-note:before{content:'◷  ';color:#e0b84a}
 footer #f{flex:1 0 100%}
-#app:not(.chat-hidden) footer #f{display:none}
+# Keep the message composer in the fixed footer at all times. Keeping it out of
+# the scrollable chat panel prevents the input from being pushed below the fold.
+#app:not(.chat-hidden) footer #f{display:flex!important}
 #audio-note,#return-retry{order:11}
 /* vestuario y holograma */
 #wardrobe summary{min-width:230px;border-radius:16px;border:1px solid rgba(224,184,74,.45);background:linear-gradient(135deg,rgba(60,38,64,.8),rgba(26,18,38,.85));padding:14px 18px;font-size:14px;box-shadow:0 0 14px rgba(224,184,74,.12)}
@@ -1746,10 +1748,13 @@ $('#load').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('
  const panel=$('#chatpanel'),form=$('#f'),foot=$('footer');
  if(panel){const head=panel.querySelector('.cp-head');head.innerHTML='<span id="cp-title"><span class="t1">Conversación</span><span class="t2"> con Draconia</span></span><button type="button" id="cp-hide" aria-label="Ocultar chat">Ocultar</button>';
    const sensor=document.createElement('div');sensor.id='mood-sensor';sensor.className='mood-sensor';sensor.setAttribute('role','status');sensor.setAttribute('aria-live','polite');sensor.innerHTML='<img class="mood-face" id="mood-face" src="/static/stickers/dracona-neutral.png" alt="Expresión de Draconia"><span class="mood-copy"><small>Sensor narrativo de ánimo</small><b id="mood-title">Sin lectura todavía</b><small id="mood-detail">Se actualizará con la escena</small></span><span class="mood-level" id="mood-level"></span>';panel.insertBefore(sensor,log0);renderEmotionalSensor();
-  $('#cp-hide').onclick=()=>$('#chat-toggle')?.click();
-  const comp=document.createElement('div');comp.className='cp-compose';panel.append(comp);
-  const showBtn=document.createElement('button');showBtn.type='button';showBtn.id='show-chat';showBtn.textContent='Mostrar chat';showBtn.onclick=()=>$('#chat-toggle')?.click();foot.append(showBtn);
-  function place(){const hidden=app.classList.contains('chat-hidden');if(hidden){if(form.parentNode!==foot)foot.append(form)}else if(form.parentNode!==comp)comp.append(form)}
+  function setChatVisibility(hidden){app.classList.toggle('chat-hidden',hidden);const toggle=$('#chat-toggle');if(toggle){toggle.setAttribute('aria-pressed',String(hidden));toggle.innerHTML='&#9633; <span>'+(hidden?'Mostrar chat':'Ocultar chat')+'</span>'}try{localStorage.setItem('luna.chat-hidden.v1',hidden?'1':'0')}catch{}}
+  const topToggle=$('#chat-toggle');if(topToggle)topToggle.onclick=()=>setChatVisibility(!app.classList.contains('chat-hidden'));
+  $('#cp-hide').onclick=()=>setChatVisibility(true);
+  // The composer stays in the fixed footer in both chat visibility states.
+  // A panel-owned composer can disappear when the log grows or the viewport is short.
+  const showBtn=document.createElement('button');showBtn.type='button';showBtn.id='show-chat';showBtn.textContent='Mostrar chat';showBtn.onclick=()=>setChatVisibility(false);foot.append(showBtn);
+  function place(){if(form&&foot&&form.parentNode!==foot)foot.append(form)}
   new MutationObserver(place).observe(app,{attributes:true,attributeFilter:['class']});place();
   const title=()=>{const t=$('#cp-title');if(t)t.innerHTML='<span class="t1">Conversación</span><span class="t2"> con '+(NAMES[app.dataset.char]||'Draconia')+'</span>'};
   new MutationObserver(title).observe(app,{attributes:true,attributeFilter:['data-char']});title();}
