@@ -35,7 +35,7 @@ PAGE = r"""
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v29.4-submitfix-20261223">
+<title>Luna AI</title><meta name="luna-build" content="tifon-memory-v29.5-timeoutfix-20261223">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#07040f;--ln:rgba(var(--accrgb),.4);--vio:#a66bff;--cy:#35e1ff;--tx:#efe7ff;--mu:#a597c4;--acc1:#8a33f0;--acc2:#4a1a96;--accrgb:176,110,255;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -224,7 +224,7 @@ footer{padding:0 32px 20px;position:relative;background:linear-gradient(transpar
 #scene-controls{position:absolute;right:0;bottom:calc(100% + 14px);width:350px;max-width:calc(100vw - 40px);padding:22px;display:grid;grid-template-columns:1fr 1fr;gap:16px 10px;text-align:left;background:rgba(22,16,34,.98);border:1px solid var(--edge);border-radius:22px;box-shadow:0 20px 70px #0009;backdrop-filter:blur(24px);font-size:11px;z-index:9}
 #scene-controls .panel-heading{grid-column:1/-1}#scene-controls label{gap:9px;color:#c6bbd5}#scene-controls .scene-mode-label{grid-column:1/-1;display:grid;gap:8px}#scene-controls button,#scene-controls select,#scene-controls input[type=time]{padding:11px 12px;background:#261c36;border:1px solid var(--edge);border-radius:12px;font:inherit;color:var(--tx);min-height:40px}#scene-controls select{width:100%}#scene-controls button:hover{background:#372749;border-color:rgba(var(--accrgb),.5)}#scene-controls #scene-start{background:rgba(var(--accrgb),.2);border-color:rgba(var(--accrgb),.3)}#scene-controls .scene-wake-label{display:grid;gap:7px}#scene-controls input[type=time]{width:100%;min-width:0}#scene-note{grid-column:1/-1;text-align:left;font-size:10px;line-height:1.7;color:var(--mu);border-top:1px solid var(--edge);padding-top:12px}
  #music-tools button{padding:7px 11px;background:rgba(var(--accrgb),.12);border:1px solid var(--edge);border-radius:12px;color:var(--tx);font:inherit;font-size:10px;cursor:pointer}#music-tools button[hidden]{display:none}#music-tools button:disabled{opacity:.6;cursor:wait}#music-tools #music-stop{border-color:rgba(255,120,140,.38);background:rgba(120,30,48,.2)}
-#f{max-width:900px;margin:0 auto;gap:10px;padding:8px 9px;border:1px solid rgba(197,173,222,.24)!important;border-radius:22px;background:rgba(23,17,34,.94);box-shadow:0 12px 48px #0005;backdrop-filter:blur(24px)}#f:focus-within{border-color:rgba(var(--accrgb),.6)!important;box-shadow:0 0 0 3px rgba(var(--accrgb),.06),0 12px 48px #0005}#f input{font-size:13px;padding:11px 6px}#f input::placeholder{color:#877b99}#f input:focus{outline:none}#f button{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;flex:none;background:#251b35;border:1px solid var(--edge)}#f button[type=submit]{background:linear-gradient(135deg,rgba(var(--accrgb),.6),rgba(var(--accrgb),.26));border-color:rgba(var(--accrgb),.45)}#f button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+ #f{max-width:900px;margin:0 auto;gap:10px;padding:8px 9px;border:1px solid rgba(197,173,222,.24)!important;border-radius:22px;background:rgba(23,17,34,.94);box-shadow:0 12px 48px #0005;backdrop-filter:blur(24px)}#f:focus-within{border-color:rgba(var(--accrgb),.6)!important;box-shadow:0 0 0 3px rgba(var(--accrgb),.06),0 12px 48px #0005}#f input{font-size:13px;padding:11px 6px}#f input::placeholder{color:#877b99}#f input:focus{outline:none}#f button{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;flex:none;background:#251b35;border:1px solid var(--edge)}#f button[type=submit]{background:linear-gradient(135deg,rgba(var(--accrgb),.6),rgba(var(--accrgb),.26));border-color:rgba(var(--accrgb),.45)}#f button[type=submit]:disabled{opacity:.45;filter:saturate(.35);cursor:wait}#f button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 button,summary,select{transition:background .2s,border-color .2s,box-shadow .2s}button:disabled{cursor:default;opacity:.5}
 @media(min-width:1800px){#log{max-height:43%;width:410px}.m{font-size:13px}}
 @media(max-width:1100px){.pn{width:180px;height:14%;padding:12px}.pn.l{left:20px}.pn.r{right:20px}#log{right:16px;width:310px;max-height:40%}#wardrobe{left:72px}#poses{left:20px}#av{left:45%;max-width:65%}.brand small{display:none}}
@@ -1270,9 +1270,17 @@ async function askStored(q,character,edit=null,event=null){
  showConversation();
  setState('thinking');
  try{
-  const response=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({message:q,event:event?.kind||null,scene_mode:npcInteraction?'solo':undefined,npc_scene:npcInteraction?{speaker:npcTurn.speaker,location:npcTurn.state.location||'',present:npcTurn.state.present||[],turns:(npcTurn.state.turns||[]).slice(0,-1)}:undefined,shared_sleep:event?.shared_sleep===true,character_leads:settings.lead===true||event?.lead===true||event?.kind==='initiative',character,mood:currentMood(character),mood_state:readEmotionalState(character),history,narrative:narrativeStore().entries,memory:actorMemory(character),available_gestures:Object.keys(reactions[character]).filter(id=>availableClip(id,false)),chat_mode:chatMode(character),model_preference:preferredProvider(character),narrative_clock:timeline(character).minutes,absence_plan:{return_after_minutes:Math.max(5,timeline(character).returnAt-timeline(character).startedAt),destination:timeline(character).destination}})});
-  const result=await response.json().catch(()=>({error:'El servidor no devolvió una respuesta válida.',error_code:'invalid_gateway_response'}));
+   const requestController=new AbortController();
+   const requestTimeout=setTimeout(()=>requestController.abort(),60000);
+   let response,result;
+   try{
+    response=await fetch(BACKEND,{method:'POST',headers:{'Content-Type':'application/json'},signal:requestController.signal,
+     body:JSON.stringify({message:q,event:event?.kind||null,scene_mode:npcInteraction?'solo':undefined,npc_scene:npcInteraction?{speaker:npcTurn.speaker,location:npcTurn.state.location||'',present:npcTurn.state.present||[],turns:(npcTurn.state.turns||[]).slice(0,-1)}:undefined,shared_sleep:event?.shared_sleep===true,character_leads:settings.lead===true||event?.lead===true||event?.kind==='initiative',character,mood:currentMood(character),mood_state:readEmotionalState(character),history,narrative:narrativeStore().entries,memory:actorMemory(character),available_gestures:Object.keys(reactions[character]).filter(id=>availableClip(id,false)),chat_mode:chatMode(character),model_preference:preferredProvider(character),narrative_clock:timeline(character).minutes,absence_plan:{return_after_minutes:Math.max(5,timeline(character).returnAt-timeline(character).startedAt),destination:timeline(character).destination}})});
+    result=await response.json().catch(()=>({error:'El servidor no devolvió una respuesta válida.',error_code:'invalid_gateway_response'}));
+   }catch(error){
+    if(error.name==='AbortError'){error.message='El servidor tardó más de 60 segundos. El envío se liberó y tu mensaje quedó listo para reintentarlo.';error.errorCode='request_timeout';}
+    throw error;
+   }finally{clearTimeout(requestTimeout);}
   if(!response.ok||typeof result.reply!=='string'||(!safeDialogue(result.reply)&&!(result.reaction_only===true&&result.reply===''&&cleanSceneAction(result.scene_action)&&!/^Pensamiento de\b/i.test(result.scene_action)))){const failure=new Error(result.error||'Respuesta con formato no válido.');failure.errorCode=result.error_code||('http_'+response.status);failure.requestId=result.request_id;throw failure;}
   result.scene_action=cleanSceneAction(result.scene_action)||splitPrivateReaction(result.reply,character).scene_action;
   result.reply=safeDialogue(result.reply);
@@ -1308,7 +1316,7 @@ async function askStored(q,character,edit=null,event=null){
   conversations[character]=edit?rollbackTurns:history;
   if(edit&&rollbackMemory)memories[character]=rollbackMemory;
   saveConversations();
-   if(character===cur){showConversation();if(!event){add('luna',(e.errorCode?e.message:'No pude completar la respuesta por un fallo técnico. Puedes reintentar.')+' Tu mensaje sigue en el cuadro de escritura para que puedas reenviarlo cuando el servicio vuelva.'+(e.requestId?' Referencia: '+e.requestId:''));$('#q').value=q;}else{if(event.kind==='return')saveTimeline(character,{note:'Regreso pendiente: no se pudo generar. Puedes reintentarlo.'});if(event.kind==='departure')saveTimeline(character,{note:'No se pudo generar la salida. Vuelve a elegir Narrar a solas para reintentar.'});$('#scene-note').textContent='No se pudo preparar el inicio. Puedes usar Ella empieza para reintentarlo.';}setState('idle');}
+    if(character===cur){showConversation();if(!event){add('luna',(e.errorCode?e.message:'No pude completar la respuesta por un fallo técnico. Puedes reintentar.')+' Tu mensaje sigue en el cuadro de escritura para que puedas reenviarlo cuando el servicio vuelva.'+(e.requestId?' Referencia: '+e.requestId:''));if(!$('#q').value.trim())$('#q').value=q;}else{if(event.kind==='return')saveTimeline(character,{note:'Regreso pendiente: no se pudo generar. Puedes reintentarlo.'});if(event.kind==='departure')saveTimeline(character,{note:'No se pudo generar la salida. Vuelve a elegir Narrar a solas para reintentar.'});$('#scene-note').textContent='No se pudo preparar el inicio. Puedes usar Ella empieza para reintentarlo.';}setState('idle');}
  }finally{
   busy.delete(character);
   if(character===cur)document.querySelectorAll('.message-edit').forEach(b=>b.disabled=false);
@@ -3137,7 +3145,7 @@ def _dialogue_response(raw, character):
 @app.get("/api/version")
 def version():
     canon = _tifon_canon_status() if _tifon_canon_status else {"available": False}
-    return jsonify(build="tifon-memory-v29.2-20261223", tifon_canon=canon)
+    return jsonify(build="tifon-memory-v29.5-timeoutfix-20261223", tifon_canon=canon)
 
 def _scene_text(value):
     return str(value or "").casefold().translate(str.maketrans("áéíóúüñ", "aeiouun"))
@@ -3493,7 +3501,7 @@ def _chat_failure(failures, request_id):
     summary = _failure_summary(failures)
     if summary:
         text += " Detalle: " + summary + "."
-    return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v29.2-20261223", retryable=any(f['retryable'] for f in failures)), 503
+        return jsonify(error=text, error_code=code, request_id=request_id, attempts=failures, build="tifon-memory-v29.5-timeoutfix-20261223", retryable=any(f['retryable'] for f in failures)), 503
 
 
 @app.post("/api/chat")
@@ -3541,7 +3549,7 @@ def chat():
         silent.update(brain='Escena local', model=None, requested_brain='OpenRouter' if preference == 'openrouter' else 'Gemini',
                       preferred_brain='OpenRouter' if preference == 'openrouter' else 'Gemini', routing_attempts=[],
                       chat_mode=chat_mode or ('role' if preference == 'openrouter' else 'normal'),
-                       request_id=uuid.uuid4().hex[:12], build='tifon-memory-v29.2-20261223')
+                      request_id=uuid.uuid4().hex[:12], build='tifon-memory-v29.5-timeoutfix-20261223')
         return jsonify(silent)
     history = _clean_history(npc_scene['turns'], limit=12) if npc_scene else _knowledge_context(data, character, message)
     candidate_memory = data.get("memory")
@@ -3733,7 +3741,7 @@ def chat():
             response["routing_attempts"] = failures
             response["preferred_brain"] = enabled[0][0]
             response["request_id"] = request_id
-            response["build"] = "tifon-memory-v29.2-20261223"
+            response["build"] = "tifon-memory-v29.5-timeoutfix-20261223"
             return jsonify(response)
         except (HTTPError, URLError, TimeoutError, ValueError, KeyError, TypeError, RuntimeError) as error:
             detail = _failure_detail(name, error)
